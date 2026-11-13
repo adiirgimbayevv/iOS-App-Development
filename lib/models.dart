@@ -31,21 +31,38 @@ class AppUser {
 class Product {
   final String id;
   final String title;
-  final String description;
-  final String imageUrl;
   final double price;
+  final String description;
   final String category;
-  final String date;
-  final double rating; 
+  final String imageUrl;
+  final double rating;
+  final int reviewCount;
+  final String date; 
 
-  const Product({
+  Product({
     required this.id,
     required this.title,
-    required this.description,
-    required this.imageUrl,
     required this.price,
+    required this.description,
     required this.category,
-    required this.date,
-    this.rating = 4.8,
+    required this.imageUrl,
+    this.rating = 4.5,
+    this.reviewCount = 0,
+    this.date = 'In stock',
   });
+
+  factory Product.fromJson(Map<String, dynamic> json) {
+    final ratingMap = json['rating'] as Map<String, dynamic>?;
+
+    return Product(
+      id: (json['id'] ?? '').toString(),
+      title: json['title']?.toString() ?? 'No Title',
+      price: (json['price'] as num?)?.toDouble() ?? 0.0,
+      description: json['description']?.toString() ?? 'No description available.',
+      category: json['category']?.toString() ?? 'General',
+      imageUrl: json['image']?.toString() ?? '',
+      rating: (ratingMap?['rate'] as num?)?.toDouble() ?? 0.0,
+      reviewCount: (ratingMap?['count'] as num?)?.toInt() ?? 0,
+    );
+  }
 }

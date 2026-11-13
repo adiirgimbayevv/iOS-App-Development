@@ -19,7 +19,7 @@ Future<void> main() async {
   );
   
   runApp(
-    // Шаг 2: Оборачиваем весь runApp в ChangeNotifierProvider
+  
     ChangeNotifierProvider(
       create: (_) => CartProvider(),
       child: const SportNutritionApp(),
@@ -46,7 +46,6 @@ class SportNutritionApp extends StatelessWidget {
   }
 }
 
-/// Opens Feed if a session exists, otherwise Login.
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
 

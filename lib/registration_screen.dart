@@ -239,7 +239,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                       ),
                       const SizedBox(height: 16),
                       DropdownButtonFormField<String>(
-                        value: _selectedRole,
+                        initialValue: _selectedRole,
                         dropdownColor: AppColors.surfaceLight,
                         style: const TextStyle(color: AppColors.text),
                         decoration: const InputDecoration(

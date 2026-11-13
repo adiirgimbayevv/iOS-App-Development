@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
 import 'app_theme.dart';
+import 'cart_provider.dart';
 import 'models.dart';
 
 class DetailScreen extends StatefulWidget {
@@ -20,85 +23,255 @@ class DetailScreen extends StatefulWidget {
 }
 
 class _DetailScreenState extends State<DetailScreen> {
-  late bool _isFavorite;
+  final PageController _pageController = PageController();
+  int _currentPage = 0;
+  late bool _isFav;
+
+
+  List<String> get _galleryImages => [
+        widget.product.imageUrl,
+        widget.product.imageUrl,
+        widget.product.imageUrl,
+      ];
 
   @override
   void initState() {
     super.initState();
-    _isFavorite = widget.isFavorite;
+    _isFav = widget.isFavorite;
   }
 
-  void _toggleFavorite() {
-    setState(() => _isFavorite = !_isFavorite);
-    widget.onToggleFavorite();
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+
+  void _showShareSheet() {
+    final deepLink = 'narxoz://store/product/${widget.product.id}';
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Share Product',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.text,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Copy this deep link to open the product directly in the app:',
+                style: TextStyle(color: AppColors.muted),
+              ),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceLight,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.link, color: AppColors.purpleGlow),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        deepLink,
+                        style: const TextStyle(
+                          color: AppColors.text,
+                          fontFamily: 'monospace',
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.copy, color: AppColors.purpleGlow),
+                      tooltip: 'Copy link',
+                      onPressed: () {
+                        Clipboard.setData(ClipboardData(text: deepLink));
+                        Navigator.pop(ctx);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Copied: $deepLink')),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final cartProvider = context.watch<CartProvider>();
     final product = widget.product;
+    final isInCart = cartProvider.isInCart(product.id);
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Product Details'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context),
-        ),
         actions: [
           IconButton(
             icon: Icon(
-              _isFavorite ? Icons.favorite : Icons.favorite_border,
-              color: _isFavorite ? AppColors.danger : AppColors.muted,
+              _isFav ? Icons.favorite : Icons.favorite_border,
+              color: _isFav ? AppColors.danger : AppColors.text,
             ),
-            onPressed: _toggleFavorite,
+            onPressed: () {
+              setState(() => _isFav = !_isFav);
+              widget.onToggleFavorite();
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.share_outlined),
+            onPressed: _showShareSheet,
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AspectRatio(
-              aspectRatio: 16 / 10,
-              child: Image.network(
-                product.imageUrl,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
-                  color: AppColors.surfaceLight,
-                  child: const Icon(
-                    Icons.fitness_center,
-                    size: 72,
-                    color: AppColors.purpleGlow,
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(20),
+      body: Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  Stack(
                     children: [
-                      Chip(
-                        label: Text(
-                          product.category,
-                          style: const TextStyle(color: AppColors.purpleGlow),
+                      Container(
+                        height: 280,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceLight,
+                          borderRadius: BorderRadius.circular(20),
                         ),
-                        backgroundColor: AppColors.purple.withValues(alpha: 0.18),
+                        clipBehavior: Clip.antiAlias,
+                        child: PageView.builder(
+                          controller: _pageController,
+                          itemCount: _galleryImages.length,
+                          onPageChanged: (index) {
+                            setState(() => _currentPage = index);
+                          },
+                          itemBuilder: (context, index) {
+                            final imageWidget = Image.network(
+                              _galleryImages[index],
+                              fit: BoxFit.cover,
+                              width: double.infinity,
+                              errorBuilder: (_, _, _) => Container(
+                                color: AppColors.surfaceLight,
+                                child: const Icon(
+                                  Icons.fitness_center,
+                                  size: 72,
+                                  color: AppColors.purpleGlow,
+                                ),
+                              ),
+                            );
+                            if (index == 0) {
+                              return Hero(
+                                tag: 'product_image_${product.id}',
+                                child: imageWidget,
+                              );
+                            }
+                            return imageWidget;
+                          },
+                        ),
                       ),
-                      const SizedBox(width: 8),
-                      Text(
-                        product.date,
-                        style: const TextStyle(color: AppColors.muted),
+
+                      Positioned(
+                        top: 12,
+                        right: 12,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.65),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            '${_currentPage + 1} / ${_galleryImages.length}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 12),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(_galleryImages.length, (index) {
+                      final isActive = _currentPage == index;
+                      return AnimatedContainer(
+                        duration: const Duration(milliseconds: 250),
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        height: 8,
+                        width: isActive ? 22 : 8,
+                        decoration: BoxDecoration(
+                          color: isActive ? AppColors.purpleGlow : AppColors.muted,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      );
+                    }),
+                  ),
+                  const SizedBox(height: 20),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: AppColors.purple.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          product.category.toUpperCase(),
+                          style: const TextStyle(
+                            color: AppColors.purpleGlow,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          const Icon(Icons.star, color: Colors.amber, size: 20),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${product.rating} (${product.reviewCount} reviews)',
+                            style: const TextStyle(color: AppColors.muted),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+
                   Text(
                     product.title,
                     style: const TextStyle(
-                      fontSize: 24,
+                      fontSize: 22,
                       fontWeight: FontWeight.bold,
                       color: AppColors.text,
                     ),
@@ -107,66 +280,76 @@ class _DetailScreenState extends State<DetailScreen> {
                   Text(
                     '${product.price.toStringAsFixed(0)} ₸',
                     style: const TextStyle(
-                      fontSize: 22,
+                      fontSize: 24,
                       fontWeight: FontWeight.bold,
                       color: AppColors.purpleGlow,
                     ),
                   ),
                   const SizedBox(height: 16),
+
                   const Text(
                     'Description',
                     style: TextStyle(
                       fontSize: 16,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.bold,
                       color: AppColors.text,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   Text(
                     product.description,
                     style: const TextStyle(
-                      fontSize: 15,
-                      height: 1.45,
+                      fontSize: 14,
+                      height: 1.5,
                       color: AppColors.muted,
-                    ),
-                  ),
-                  const SizedBox(height: 28),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 52,
-                    child: OutlinedButton.icon(
-                      onPressed: _toggleFavorite,
-                      icon: Icon(
-                        _isFavorite ? Icons.favorite : Icons.favorite_border,
-                      ),
-                      label: Text(
-                        _isFavorite
-                            ? 'Remove from Favorites'
-                            : 'Add to Favorites',
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 52,
-                    child: ElevatedButton.icon(
-                      onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.arrow_back),
-                      label: const Text(
-                        'Back to Feed',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
                     ),
                   ),
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+
+  
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: const BoxDecoration(
+              color: AppColors.surface,
+              border: Border(top: BorderSide(color: AppColors.border)),
+            ),
+            child: SafeArea(
+              child: SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.purpleDeep,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  onPressed: () {
+                    cartProvider.addToCart(product);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('${product.title} added to cart')),
+                    );
+                  },
+                  icon: Icon(
+                    isInCart ? Icons.shopping_cart_checkout : Icons.add_shopping_cart,
+                    color: Colors.white,
+                  ),
+                  label: Text(
+                    isInCart ? 'Add Another (${product.price.toStringAsFixed(0)} ₸)' : 'Add to Cart — ${product.price.toStringAsFixed(0)} ₸',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

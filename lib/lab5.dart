@@ -56,7 +56,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>{
                       height: 250,
                       width: double.infinity,
                       fit: BoxFit.fitWidth,
-                      errorBuilder: (context,error,StackTrace){
+                      errorBuilder: (context, error, stackTrace) {
                         return Container(
                           height: 250,
                           width: double.infinity,
@@ -149,7 +149,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>{
             color: Colors.white,
             boxShadow: [
               BoxShadow(
-                color:Colors.black.withOpacity(0.05),
+                color: Colors.black.withValues(alpha: 0.05),
                 blurRadius: 10,
                 offset: const Offset(0, -5),),
               

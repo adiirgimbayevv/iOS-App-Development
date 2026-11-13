@@ -1,20 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'api_service.dart';
 import 'app_theme.dart';
 import 'cart_provider.dart';
 import 'models.dart';
 
-class CatalogFeedScreen extends StatelessWidget {
-  final List<Product> products;
-  final VoidCallback onOpenCart; // Переход на Экран 2 (Корзина)
-  final void Function(Product) onOpenDetail; // Открытие детального просмотра
-  final void Function(String) onToggleFavorite; // Переключение избранного
-  final Set<String> favoriteIds; // Список ID избранных товаров
+class CatalogFeedScreen extends StatefulWidget {
+  final VoidCallback onOpenCart;
+  final void Function(Product) onOpenDetail;
+  final void Function(String) onToggleFavorite;
+  final Set<String> favoriteIds;
 
   const CatalogFeedScreen({
     super.key,
-    required this.products,
     required this.onOpenCart,
     required this.onOpenDetail,
     required this.onToggleFavorite,
@@ -22,21 +21,89 @@ class CatalogFeedScreen extends StatelessWidget {
   });
 
   @override
+  State<CatalogFeedScreen> createState() => _CatalogFeedScreenState();
+}
+
+class _CatalogFeedScreenState extends State<CatalogFeedScreen> {
+  final ApiService _apiService = ApiService();
+  
+  List<Product> _currentProducts = [];
+  bool _isLoading = true;
+  String? _errorMessage;
+  bool _isGridMode = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProducts();
+  }
+
+
+  Future<void> _loadProducts() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final fetched = await _apiService.fetchProducts();
+      if (!mounted) return;
+      setState(() {
+        _currentProducts = fetched;
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = e.toString().replaceFirst('Exception: ', '');
+        _isLoading = false;
+      });
+    }
+  }
+
+  void _removeItem(int index) {
+    final removedProduct = _currentProducts[index];
+    setState(() {
+      _currentProducts.removeAt(index);
+    });
+
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('${removedProduct.title} removed'),
+        action: SnackBarAction(
+          label: 'UNDO',
+          textColor: AppColors.purpleGlow,
+          onPressed: () {
+            setState(() {
+              _currentProducts.insert(index, removedProduct);
+            });
+          },
+        ),
+        duration: const Duration(seconds: 4),
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final cartProvider = context.watch<CartProvider>();
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Product Catalog'),
+        title: const Text('Cloud Store'),
         automaticallyImplyLeading: false,
         actions: [
-          // Кнопка корзины с Live Badge
+          IconButton(
+            icon: Icon(_isGridMode ? Icons.view_list : Icons.grid_view),
+            onPressed: () => setState(() => _isGridMode = !_isGridMode),
+          ),
           Stack(
             alignment: Alignment.center,
             children: [
               IconButton(
                 icon: const Icon(Icons.shopping_cart_outlined, size: 26),
-                onPressed: onOpenCart,
+                onPressed: widget.onOpenCart,
               ),
               if (cartProvider.totalCount > 0)
                 Positioned(
@@ -48,10 +115,7 @@ class CatalogFeedScreen extends StatelessWidget {
                       color: AppColors.danger,
                       shape: BoxShape.circle,
                     ),
-                    constraints: const BoxConstraints(
-                      minWidth: 18,
-                      minHeight: 18,
-                    ),
+                    constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
                     child: Text(
                       '${cartProvider.totalCount}',
                       style: const TextStyle(
@@ -68,18 +132,86 @@ class CatalogFeedScreen extends StatelessWidget {
           const SizedBox(width: 8),
         ],
       ),
-      body: ListView.separated(
-        padding: const EdgeInsets.all(16),
-        itemCount: products.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 12),
-        itemBuilder: (context, index) {
-          final product = products[index];
-          final isInCart = cartProvider.isInCart(product.id);
-          final cartItem = cartProvider.items[product.id];
-          final quantity = cartItem?.quantity ?? 0;
-          final isFavorite = favoriteIds.contains(product.id);
+      body: _buildBody(cartProvider),
+    );
+  }
 
-          return Container(
+  Widget _buildBody(CartProvider cartProvider) {
+
+    if (_isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.purpleGlow),
+      );
+    }
+
+    if (_errorMessage != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.wifi_off_rounded, size: 64, color: AppColors.danger),
+              const SizedBox(height: 16),
+              const Text(
+                'Connection Failed',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.text),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                _errorMessage!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColors.muted),
+              ),
+              const SizedBox(height: 24),
+              ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.purpleDeep,
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                ),
+                onPressed: _loadProducts, 
+                icon: const Icon(Icons.refresh, color: Colors.white),
+                label: const Text('Retry Connection', style: TextStyle(color: Colors.white)),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return RefreshIndicator(
+      color: AppColors.purpleGlow,
+      onRefresh: _loadProducts,
+      child: _isGridMode ? _buildGrid(cartProvider) : _buildList(cartProvider),
+    );
+  }
+
+  Widget _buildList(CartProvider cartProvider) {
+    return ListView.separated(
+      physics: const AlwaysScrollableScrollPhysics(), 
+      padding: const EdgeInsets.all(16),
+      itemCount: _currentProducts.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      itemBuilder: (context, index) {
+        final product = _currentProducts[index];
+        final isInCart = cartProvider.isInCart(product.id);
+        final quantity = cartProvider.items[product.id]?.quantity ?? 0;
+        final isFavorite = widget.favoriteIds.contains(product.id);
+
+        return Dismissible(
+          key: ValueKey(product.id),
+          direction: DismissDirection.endToStart,
+          background: Container(
+            alignment: Alignment.centerRight,
+            padding: const EdgeInsets.only(right: 20),
+            decoration: BoxDecoration(
+              color: AppColors.danger,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: const Icon(Icons.delete, color: Colors.white, size: 28),
+          ),
+          onDismissed: (_) => _removeItem(index),
+          child: Container(
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(16),
@@ -88,22 +220,23 @@ class CatalogFeedScreen extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             child: Row(
               children: [
-                // Клик по картинке/карточке теперь открывает DetailScreen
-                InkWell(
-                  onTap: () => onOpenDetail(product),
-                  borderRadius: BorderRadius.circular(12),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      product.imageUrl,
-                      width: 76,
-                      height: 76,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
+                GestureDetector(
+                  onTap: () => widget.onOpenDetail(product),
+                  child: Hero(
+                    tag: 'product_image_${product.id}',
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.network(
+                        product.imageUrl,
                         width: 76,
                         height: 76,
-                        color: AppColors.surfaceLight,
-                        child: const Icon(Icons.fitness_center, color: AppColors.purpleGlow),
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => Container(
+                          width: 76,
+                          height: 76,
+                          color: AppColors.surfaceLight,
+                          child: const Icon(Icons.fitness_center, color: AppColors.purpleGlow),
+                        ),
                       ),
                     ),
                   ),
@@ -111,55 +244,59 @@ class CatalogFeedScreen extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: GestureDetector(
-                    onTap: () => onOpenDetail(product),
+                    onTap: () => widget.onOpenDetail(product),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           product.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: 16,
+                            fontSize: 15,
                             fontWeight: FontWeight.bold,
                             color: AppColors.text,
                           ),
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            const Icon(Icons.star, size: 15, color: Colors.amber),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${product.rating} (${product.reviewCount})',
+                              style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 4),
                         Text(
                           '${product.price.toStringAsFixed(0)} ₸',
                           style: const TextStyle(
                             color: AppColors.purpleGlow,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ],
                     ),
                   ),
                 ),
-                // Кнопка Избранного (Сердечко)
                 IconButton(
-                  onPressed: () => onToggleFavorite(product.id),
+                  onPressed: () => widget.onToggleFavorite(product.id),
                   icon: Icon(
                     isFavorite ? Icons.favorite : Icons.favorite_border,
                     color: isFavorite ? AppColors.danger : AppColors.muted,
                   ),
                 ),
-                const SizedBox(width: 4),
-                // Интерактивная кнопка Add to Cart / Счётчик +/-
                 isInCart
                     ? Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           IconButton(
                             icon: const Icon(Icons.remove_circle_outline, color: AppColors.muted),
                             onPressed: () => cartProvider.removeFromCart(product.id),
                           ),
-                          Text(
-                            '$quantity',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                              color: AppColors.text,
-                            ),
-                          ),
+                          Text('$quantity', style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.text)),
                           IconButton(
                             icon: const Icon(Icons.add_circle_outline, color: AppColors.purpleGlow),
                             onPressed: () => cartProvider.addToCart(product),
@@ -168,17 +305,132 @@ class CatalogFeedScreen extends StatelessWidget {
                       )
                     : ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           backgroundColor: AppColors.purpleDeep,
                         ),
                         onPressed: () => cartProvider.addToCart(product),
-                        child: const Text('Add to Cart'),
+                        child: const Text('Add', style: TextStyle(color: Colors.white)),
                       ),
               ],
             ),
-          );
-        },
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildGrid(CartProvider cartProvider) {
+    return GridView.builder(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(16),
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 240,
+        childAspectRatio: 0.75,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 12,
       ),
+      itemCount: _currentProducts.length,
+      itemBuilder: (context, index) {
+        final product = _currentProducts[index];
+        final isInCart = cartProvider.isInCart(product.id);
+        final isFavorite = widget.favoriteIds.contains(product.id);
+
+        return Container(
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.border),
+          ),
+          padding: const EdgeInsets.all(10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Stack(
+                children: [
+                  GestureDetector(
+                    onTap: () => widget.onOpenDetail(product),
+                    child: Hero(
+                      tag: 'product_image_${product.id}',
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: SizedBox(
+                          height: 110,
+                          width: double.infinity,
+                          child: Image.network(
+                            product.imageUrl,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => Container(
+                              color: AppColors.surfaceLight,
+                              child: const Icon(Icons.fitness_center, color: AppColors.purpleGlow),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 0,
+                    right: 0,
+                    child: IconButton(
+                      icon: Icon(
+                        isFavorite ? Icons.favorite : Icons.favorite_border,
+                        color: isFavorite ? AppColors.danger : AppColors.muted,
+                        size: 20,
+                      ),
+                      onPressed: () => widget.onToggleFavorite(product.id),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => widget.onOpenDetail(product),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        product.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.text),
+                      ),
+                      const Spacer(),
+                      Row(
+                        children: [
+                          const Icon(Icons.star, size: 14, color: Colors.amber),
+                          Text(' ${product.rating}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${product.price.toStringAsFixed(0)} ₸',
+                        style: const TextStyle(color: AppColors.purpleGlow, fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              SizedBox(
+                width: double.infinity,
+                height: 32,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    backgroundColor: isInCart ? AppColors.surfaceLight : AppColors.purpleDeep,
+                  ),
+                  onPressed: () => cartProvider.addToCart(product),
+                  child: Text(
+                    isInCart ? 'In Cart' : 'Add to Cart',
+                    style: TextStyle(fontSize: 12, color: isInCart ? AppColors.text : Colors.white),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

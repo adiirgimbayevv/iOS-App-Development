@@ -9,7 +9,7 @@ class CartViewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Слушаем изменения в провайдере
+  
     final cartProvider = context.watch<CartProvider>();
     final cartItems = cartProvider.cartProducts;
 
@@ -53,7 +53,7 @@ class CartViewScreen extends StatelessWidget {
                   child: ListView.separated(
                     padding: const EdgeInsets.all(16),
                     itemCount: cartItems.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
                       final cartItem = cartItems[index];
                       final product = cartItem.product;
@@ -100,7 +100,6 @@ class CartViewScreen extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            // Управление количеством / удаление
                             Row(
                               children: [
                                 IconButton(
@@ -127,7 +126,6 @@ class CartViewScreen extends StatelessWidget {
                     },
                   ),
                 ),
-                // Нижняя панель с расчетом итоговой суммы
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: const BoxDecoration(

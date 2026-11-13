@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'app_theme.dart';
 import 'auth_storage.dart';
-import 'cart_view_screen.dart';       // Экран корзины
-import 'catalog_feed_screen.dart';    // Твой новый экран каталога
+import 'cart_view_screen.dart';      
+import 'catalog_feed_screen.dart';    
 import 'detail_screen.dart';
 import 'models.dart';
 import 'sample_data.dart';
@@ -52,12 +52,10 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      // Используем новый CatalogFeedScreen с кнопкой перехода в корзину
       CatalogFeedScreen(
-        products: sampleProducts,
-        favoriteIds: _favoriteIds, // Передаем избранное
-        onOpenDetail: _openDetail, // Передаем открытие деталей
-        onToggleFavorite: _toggleFavorite, // Передаем логику сердечка
+        favoriteIds: _favoriteIds,
+        onOpenDetail: _openDetail,
+        onToggleFavorite: _toggleFavorite,
         onOpenCart: () {
           Navigator.push(
             context,
@@ -157,7 +155,7 @@ class FavoritesTab extends StatelessWidget {
           : ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: favorites.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 final product = favorites[index];
                 return ProductCard(
@@ -445,7 +443,7 @@ class ProductCard extends StatelessWidget {
                   width: 88,
                   height: 88,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
+                  errorBuilder: (_, _, _) => Container(
                     width: 88,
                     height: 88,
                     color: AppColors.surfaceLight,

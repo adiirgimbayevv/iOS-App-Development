@@ -13,10 +13,10 @@ class CartProvider extends ChangeNotifier {
 
   Map<String, CartItem> get items => _items;
 
-  // Список выбранных товаров для экрана корзины
+
   List<CartItem> get cartProducts => _items.values.toList();
 
-  // Общее количество товаров для live Badge в AppBar
+
   int get totalCount {
     int count = 0;
     _items.forEach((key, cartItem) {
@@ -25,7 +25,7 @@ class CartProvider extends ChangeNotifier {
     return count;
   }
 
-  // Общая стоимость заказа
+
   double get totalPrice {
     double total = 0.0;
     _items.forEach((key, cartItem) {
@@ -34,12 +34,11 @@ class CartProvider extends ChangeNotifier {
     return total;
   }
 
-  // Проверка, добавлен ли товар в корзину
+
   bool isInCart(String productId) {
     return _items.containsKey(productId);
   }
 
-  // Добавить товар или увеличить количество
   void addToCart(Product product) {
     if (_items.containsKey(product.id)) {
       _items[product.id]!.quantity += 1;
@@ -49,7 +48,6 @@ class CartProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Уменьшить количество или удалить товар
   void removeFromCart(String productId) {
     if (!_items.containsKey(productId)) return;
     
@@ -61,13 +59,12 @@ class CartProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Полное удаление конкретной позиции (кнопка мусорки / свайп)
+
   void removeCompleteItem(String productId) {
     _items.remove(productId);
     notifyListeners();
   }
 
-  // Очистить всю корзину ("Clear All")
   void clearCart() {
     _items.clear();
     notifyListeners();
