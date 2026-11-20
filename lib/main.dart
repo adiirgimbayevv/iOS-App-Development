@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'models.dart'; 
+import 'package:shared_preferences/shared_preferences.dart';
+import 'models.dart';
 import 'app_theme.dart';
 import 'auth_storage.dart';
 import 'cart_provider.dart';
@@ -11,15 +12,18 @@ import 'registration_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
+  final isDarkMode = prefs.getBool('app_theme_dark_mode') ?? true;
+  SportNutritionApp.themeNotifier.value = isDarkMode;
+
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.light,
     ),
   );
-  
+
   runApp(
-  
     ChangeNotifierProvider(
       create: (_) => CartProvider(),
       child: const SportNutritionApp(),
@@ -28,19 +32,27 @@ Future<void> main() async {
 }
 
 class SportNutritionApp extends StatelessWidget {
+  static final ValueNotifier<bool> themeNotifier = ValueNotifier<bool>(true);
+
   const SportNutritionApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Sport Nutrition Store',
-      theme: AppTheme.dark,
-      themeMode: ThemeMode.dark,
-      home: const AuthGate(),
-      routes: {
-        '/login': (_) => const LoginScreen(),
-        '/register': (_) => const RegistrationScreen(),
+    return ValueListenableBuilder<bool>(
+      valueListenable: themeNotifier,
+      builder: (context, isDarkMode, _) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'Sport Nutrition Store',
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
+          home: const AuthGate(),
+          routes: {
+            '/login': (_) => const LoginScreen(),
+            '/register': (_) => const RegistrationScreen(),
+          },
+        );
       },
     );
   }

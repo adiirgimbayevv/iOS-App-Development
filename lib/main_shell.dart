@@ -6,12 +6,15 @@ import 'cart_view_screen.dart';
 import 'catalog_feed_screen.dart';    
 import 'detail_screen.dart';
 import 'models.dart';
-import 'sample_data.dart';
+import 'notes_vault_screen.dart';
 
 class MainShell extends StatefulWidget {
   final AppUser user;
 
-  const MainShell({super.key, required this.user});
+  const MainShell({
+    super.key,
+    required this.user,
+  });
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -19,17 +22,18 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
-  final Set<String> _favoriteIds = {};
+  final Map<String, Product> _favoriteProducts = {};
 
-  List<Product> get _favorites =>
-      sampleProducts.where((p) => _favoriteIds.contains(p.id)).toList();
+  Set<String> get _favoriteIds => _favoriteProducts.keys.toSet();
 
-  void _toggleFavorite(String id) {
+  List<Product> get _favorites => _favoriteProducts.values.toList();
+
+  void _toggleFavorite(Product product) {
     setState(() {
-      if (_favoriteIds.contains(id)) {
-        _favoriteIds.remove(id);
+      if (_favoriteProducts.containsKey(product.id)) {
+        _favoriteProducts.remove(product.id);
       } else {
-        _favoriteIds.add(id);
+        _favoriteProducts[product.id] = product;
       }
     });
   }
@@ -40,8 +44,8 @@ class _MainShellState extends State<MainShell> {
       MaterialPageRoute(
         builder: (_) => DetailScreen(
           product: product,
-          isFavorite: _favoriteIds.contains(product.id),
-          onToggleFavorite: () => _toggleFavorite(product.id),
+          isFavorite: _favoriteProducts.containsKey(product.id),
+          onToggleFavorite: () => _toggleFavorite(product),
         ),
       ),
     ).then((_) {
@@ -68,6 +72,7 @@ class _MainShellState extends State<MainShell> {
         onOpenDetail: _openDetail,
         onToggleFavorite: _toggleFavorite,
       ),
+      const NotesVaultScreen(),
       ProfileTab(user: widget.user),
     ];
 
@@ -98,6 +103,11 @@ class _MainShellState extends State<MainShell> {
               label: 'Favorites',
             ),
             BottomNavigationBarItem(
+              icon: Icon(Icons.note_alt_outlined),
+              activeIcon: Icon(Icons.note_alt),
+              label: 'Vault',
+            ),
+            BottomNavigationBarItem(
               icon: Icon(Icons.person_outline),
               activeIcon: Icon(Icons.person),
               label: 'Profile',
@@ -112,7 +122,7 @@ class _MainShellState extends State<MainShell> {
 class FavoritesTab extends StatelessWidget {
   final List<Product> favorites;
   final void Function(Product) onOpenDetail;
-  final void Function(String) onToggleFavorite;
+  final void Function(Product) onToggleFavorite;
 
   const FavoritesTab({
     super.key,
@@ -162,7 +172,7 @@ class FavoritesTab extends StatelessWidget {
                   product: product,
                   isFavorite: true,
                   onTap: () => onOpenDetail(product),
-                  onToggleFavorite: () => onToggleFavorite(product.id),
+                  onToggleFavorite: () => onToggleFavorite(product),
                 );
               },
             ),
@@ -438,18 +448,17 @@ class ProductCard extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: Image.network(
-                  product.imageUrl,
-                  width: 88,
-                  height: 88,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => Container(
-                    width: 88,
-                    height: 88,
-                    color: AppColors.surfaceLight,
-                    child: const Icon(
-                      Icons.fitness_center,
-                      color: AppColors.purpleGlow,
+                child: Container(
+                  width: 80,
+                  height: 80,
+                  color: Colors.white,
+                  padding: const EdgeInsets.all(6),
+                  child: Image.network(
+                    product.imageUrl,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, _, _) => const Icon(
+                      Icons.broken_image,
+                      color: AppColors.muted,
                     ),
                   ),
                 ),
@@ -461,8 +470,10 @@ class ProductCard extends StatelessWidget {
                   children: [
                     Text(
                       product.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: 15,
                         fontWeight: FontWeight.bold,
                         color: AppColors.text,
                       ),
@@ -474,10 +485,10 @@ class ProductCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      '${product.price.toStringAsFixed(0)} ₸ · ${product.date}',
+                      '\$${product.price.toStringAsFixed(2)}',
                       style: const TextStyle(
                         color: AppColors.purpleGlow,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ],

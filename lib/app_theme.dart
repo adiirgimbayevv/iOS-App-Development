@@ -55,7 +55,13 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.surfaceLight,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+        floatingLabelBehavior: FloatingLabelBehavior.auto,
         labelStyle: const TextStyle(color: AppColors.muted),
+        floatingLabelStyle: const TextStyle(
+          color: AppColors.purpleGlow,
+          fontWeight: FontWeight.w600,
+        ),
         hintStyle: const TextStyle(color: AppColors.muted),
         prefixIconColor: AppColors.purpleGlow,
         suffixIconColor: AppColors.muted,
@@ -126,6 +132,82 @@ class AppTheme {
       ),
       dividerColor: AppColors.border,
       iconTheme: const IconThemeData(color: AppColors.purpleGlow),
+    );
+  }
+
+  static ThemeData get light {
+    final scheme = ColorScheme.light(
+      surface: Colors.white,
+      primary: AppColors.purpleDeep,
+      onPrimary: Colors.white,
+      secondary: AppColors.purple,
+      onSecondary: Colors.white,
+      error: AppColors.danger,
+      onError: Colors.white,
+      onSurface: const Color(0xFF1A102B),
+      outline: const Color(0xFFD8CEEE),
+    );
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.light,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: const Color(0xFFF6F3FC),
+      canvasColor: const Color(0xFFF6F3FC),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Color(0xFFF6F3FC),
+        foregroundColor: Color(0xFF1A102B),
+        elevation: 0,
+        centerTitle: true,
+        titleTextStyle: TextStyle(
+          color: Color(0xFF1A102B),
+          fontSize: 18,
+          fontWeight: FontWeight.bold,
+        ),
+        iconTheme: IconThemeData(color: Color(0xFF1A102B)),
+      ),
+      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+        backgroundColor: Colors.white,
+        selectedItemColor: AppColors.purpleDeep,
+        unselectedItemColor: Color(0xFF7B6F91),
+        type: BottomNavigationBarType.fixed,
+        elevation: 0,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+        floatingLabelBehavior: FloatingLabelBehavior.auto,
+        labelStyle: const TextStyle(color: Color(0xFF6E6285)),
+        floatingLabelStyle: const TextStyle(
+          color: AppColors.purpleDeep,
+          fontWeight: FontWeight.w600,
+        ),
+        hintStyle: const TextStyle(color: Color(0xFF8C80A3)),
+        prefixIconColor: AppColors.purpleDeep,
+        suffixIconColor: const Color(0xFF6E6285),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: Color(0xFFD8CEEE)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.purpleDeep, width: 1.6),
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.purpleDeep,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+      ),
     );
   }
 }

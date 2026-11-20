@@ -91,7 +91,7 @@ class CartViewScreen extends StatelessWidget {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    '${product.price.toStringAsFixed(0)} ₸ × ${cartItem.quantity}',
+                                    '\$${product.price.toStringAsFixed(2)} × ${cartItem.quantity}',
                                     style: const TextStyle(
                                       color: AppColors.purpleGlow,
                                       fontWeight: FontWeight.w600,
@@ -142,7 +142,7 @@ class CartViewScreen extends StatelessWidget {
                           children: [
                             const Text('Total Price:', style: TextStyle(color: AppColors.muted)),
                             Text(
-                              '${cartProvider.totalPrice.toStringAsFixed(0)} ₸',
+                              '\$${cartProvider.totalPrice.toStringAsFixed(2)}',
                               style: const TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.bold,

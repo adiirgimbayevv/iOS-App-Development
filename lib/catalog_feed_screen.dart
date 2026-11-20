@@ -9,7 +9,7 @@ import 'models.dart';
 class CatalogFeedScreen extends StatefulWidget {
   final VoidCallback onOpenCart;
   final void Function(Product) onOpenDetail;
-  final void Function(String) onToggleFavorite;
+  final void Function(Product) onToggleFavorite;
   final Set<String> favoriteIds;
 
   const CatalogFeedScreen({
@@ -226,16 +226,19 @@ class _CatalogFeedScreenState extends State<CatalogFeedScreen> {
                     tag: 'product_image_${product.id}',
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(12),
-                      child: Image.network(
-                        product.imageUrl,
-                        width: 76,
-                        height: 76,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => Container(
-                          width: 76,
-                          height: 76,
-                          color: AppColors.surfaceLight,
-                          child: const Icon(Icons.fitness_center, color: AppColors.purpleGlow),
+                      child: Container(
+                        color: Colors.white,
+                        padding: const EdgeInsets.all(4),
+                        child: Image.network(
+                          product.imageUrl,
+                          width: 72,
+                          height: 72,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, _, _) => const SizedBox(
+                            width: 72,
+                            height: 72,
+                            child: Icon(Icons.broken_image, color: AppColors.muted),
+                          ),
                         ),
                       ),
                     ),
@@ -271,7 +274,7 @@ class _CatalogFeedScreenState extends State<CatalogFeedScreen> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '${product.price.toStringAsFixed(0)} ₸',
+                          '\$${product.price.toStringAsFixed(2)}',
                           style: const TextStyle(
                             color: AppColors.purpleGlow,
                             fontWeight: FontWeight.bold,
@@ -282,7 +285,7 @@ class _CatalogFeedScreenState extends State<CatalogFeedScreen> {
                   ),
                 ),
                 IconButton(
-                  onPressed: () => widget.onToggleFavorite(product.id),
+                  onPressed: () => widget.onToggleFavorite(product),
                   icon: Icon(
                     isFavorite ? Icons.favorite : Icons.favorite_border,
                     color: isFavorite ? AppColors.danger : AppColors.muted,
@@ -353,15 +356,17 @@ class _CatalogFeedScreenState extends State<CatalogFeedScreen> {
                       tag: 'product_image_${product.id}',
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(12),
-                        child: SizedBox(
+                        child: Container(
                           height: 110,
                           width: double.infinity,
+                          color: Colors.white,
+                          padding: const EdgeInsets.all(8),
                           child: Image.network(
                             product.imageUrl,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => Container(
-                              color: AppColors.surfaceLight,
-                              child: const Icon(Icons.fitness_center, color: AppColors.purpleGlow),
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, _, _) => const Icon(
+                              Icons.broken_image,
+                              color: AppColors.muted,
                             ),
                           ),
                         ),
@@ -377,7 +382,7 @@ class _CatalogFeedScreenState extends State<CatalogFeedScreen> {
                         color: isFavorite ? AppColors.danger : AppColors.muted,
                         size: 20,
                       ),
-                      onPressed: () => widget.onToggleFavorite(product.id),
+                      onPressed: () => widget.onToggleFavorite(product),
                     ),
                   ),
                 ],
@@ -404,7 +409,7 @@ class _CatalogFeedScreenState extends State<CatalogFeedScreen> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${product.price.toStringAsFixed(0)} ₸',
+                        '\$${product.price.toStringAsFixed(2)}',
                         style: const TextStyle(color: AppColors.purpleGlow, fontWeight: FontWeight.bold),
                       ),
                     ],

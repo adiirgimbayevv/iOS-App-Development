@@ -160,10 +160,9 @@ class _DetailScreenState extends State<DetailScreen> {
                         height: 280,
                         width: double.infinity,
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceLight,
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        clipBehavior: Clip.antiAlias,
                         child: PageView.builder(
                           controller: _pageController,
                           itemCount: _galleryImages.length,
@@ -171,16 +170,15 @@ class _DetailScreenState extends State<DetailScreen> {
                             setState(() => _currentPage = index);
                           },
                           itemBuilder: (context, index) {
-                            final imageWidget = Image.network(
-                              _galleryImages[index],
-                              fit: BoxFit.cover,
-                              width: double.infinity,
-                              errorBuilder: (_, _, _) => Container(
-                                color: AppColors.surfaceLight,
-                                child: const Icon(
-                                  Icons.fitness_center,
-                                  size: 72,
-                                  color: AppColors.purpleGlow,
+                            final imageWidget = Padding(
+                              padding: const EdgeInsets.all(24),
+                              child: Image.network(
+                                _galleryImages[index],
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, _, _) => const Icon(
+                                  Icons.broken_image,
+                                  size: 64,
+                                  color: AppColors.muted,
                                 ),
                               ),
                             );
@@ -278,7 +276,7 @@ class _DetailScreenState extends State<DetailScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '${product.price.toStringAsFixed(0)} ₸',
+                    '\$${product.price.toStringAsFixed(2)}',
                     style: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
@@ -338,7 +336,7 @@ class _DetailScreenState extends State<DetailScreen> {
                     color: Colors.white,
                   ),
                   label: Text(
-                    isInCart ? 'Add Another (${product.price.toStringAsFixed(0)} ₸)' : 'Add to Cart — ${product.price.toStringAsFixed(0)} ₸',
+                    isInCart ? 'Add Another (\$${product.price.toStringAsFixed(2)})' : 'Add to Cart — \$${product.price.toStringAsFixed(2)}',
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,

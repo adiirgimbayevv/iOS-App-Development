@@ -94,8 +94,10 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Container(
+    return Theme(
+      data: AppTheme.dark,
+      child: Scaffold(
+        body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -327,6 +329,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }

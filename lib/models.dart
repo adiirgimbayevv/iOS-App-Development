@@ -66,3 +66,47 @@ class Product {
     );
   }
 }
+
+class NoteItem {
+  final String id;
+  final String title;
+  final String dateText;
+  final bool isCompleted;
+
+  const NoteItem({
+    required this.id,
+    required this.title,
+    required this.dateText,
+    this.isCompleted = false,
+  });
+
+  NoteItem copyWith({
+    String? id,
+    String? title,
+    String? dateText,
+    bool? isCompleted,
+  }) {
+    return NoteItem(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      dateText: dateText ?? this.dateText,
+      isCompleted: isCompleted ?? this.isCompleted,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'dateText': dateText,
+        'isCompleted': isCompleted,
+      };
+
+  factory NoteItem.fromJson(Map<String, dynamic> json) {
+    return NoteItem(
+      id: (json['id'] ?? '').toString(),
+      title: json['title']?.toString() ?? '',
+      dateText: json['dateText']?.toString() ?? '',
+      isCompleted: json['isCompleted'] as bool? ?? false,
+    );
+  }
+}
