@@ -7,6 +7,7 @@ import 'catalog_feed_screen.dart';
 import 'detail_screen.dart';
 import 'models.dart';
 import 'notes_vault_screen.dart';
+import 'photo_diary_screen.dart';
 
 class MainShell extends StatefulWidget {
   final AppUser user;
@@ -72,6 +73,7 @@ class _MainShellState extends State<MainShell> {
         onOpenDetail: _openDetail,
         onToggleFavorite: _toggleFavorite,
       ),
+      const PhotoDiaryScreen(),
       const NotesVaultScreen(),
       ProfileTab(user: widget.user),
     ];
@@ -101,6 +103,11 @@ class _MainShellState extends State<MainShell> {
               icon: Icon(Icons.favorite_border),
               activeIcon: Icon(Icons.favorite),
               label: 'Favorites',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.camera_alt_outlined),
+              activeIcon: Icon(Icons.camera_alt),
+              label: 'Diary',
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.note_alt_outlined),

@@ -1,0 +1,115 @@
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'auth_storage.dart';
+import 'models.dart';
+
+abstract class AuthState extends Equatable {
+  const AuthState();
+
+  @override
+  List<Object?> get props => [];
+}
+
+class AuthInitial extends AuthState {
+  const AuthInitial();
+}
+
+class AuthLoading extends AuthState {
+  const AuthLoading();
+}
+
+class AuthSuccess extends AuthState {
+  final String username;
+  final String email;
+  final AppUser user;
+
+  const AuthSuccess({
+    required this.username,
+    required this.email,
+    required this.user,
+  });
+
+  @override
+  List<Object?> get props => [username, email, user];
+}
+
+class AuthError extends AuthState {
+  final String message;
+
+  const AuthError(this.message);
+
+  @override
+  List<Object?> get props => [message];
+}
+
+class AuthCubit extends Cubit<AuthState> {
+  final AuthStorage _authStorage;
+
+  AuthCubit({AuthStorage? authStorage})
+      : _authStorage = authStorage ?? AuthStorage(),
+        super(const AuthInitial());
+
+  Future<void> login(String email, String password) async {
+    final trimmedEmail = email.trim();
+    if (trimmedEmail.isEmpty || password.isEmpty) {
+      emit(const AuthError('Please enter both email and password.'));
+      return;
+    }
+
+    emit(const AuthLoading());
+    await Future.delayed(const Duration(milliseconds: 900));
+
+    if (trimmedEmail.toLowerCase() == 'student@narxoz.kz' &&
+        password == '123456') {
+      const demoUser = AppUser(
+        fullName: 'Narxoz Student',
+        email: 'student@narxoz.kz',
+        role: 'Athlete',
+        password: '123456',
+      );
+      await _authStorage.register(demoUser);
+      await _authStorage.login(
+        email: demoUser.email,
+        password: demoUser.password,
+      );
+      emit(
+        const AuthSuccess(
+          username: 'Narxoz Student',
+          email: 'student@narxoz.kz',
+          user: demoUser,
+        ),
+      );
+      return;
+    }
+
+    final error = await _authStorage.login(
+      email: trimmedEmail,
+      password: password,
+    );
+
+    if (error != null) {
+      emit(AuthError(error));
+      return;
+    }
+
+    final currentUser = await _authStorage.getCurrentUser();
+    if (currentUser == null) {
+      emit(const AuthError('Failed to load user session.'));
+      return;
+    }
+
+    emit(
+      AuthSuccess(
+        username: currentUser.fullName,
+        email: currentUser.email,
+        user: currentUser,
+      ),
+    );
+  }
+
+  Future<void> logout() async {
+    await _authStorage.logout();
+    emit(const AuthInitial());
+  }
+}

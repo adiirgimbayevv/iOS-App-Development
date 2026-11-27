@@ -4,6 +4,12 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Narxoz Photo Journal needs camera access to take geotagged photos.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Narxoz Photo Journal needs photo library access to pick images for your diary.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Narxoz Photo Journal needs location access to attach GPS coordinates to your diary entries.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>

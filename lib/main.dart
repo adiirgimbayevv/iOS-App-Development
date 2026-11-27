@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'models.dart';
 import 'app_theme.dart';
+import 'auth_cubit.dart';
 import 'auth_storage.dart';
+import 'cart_bloc.dart';
 import 'cart_provider.dart';
 import 'login_screen.dart';
 import 'main_shell.dart';
@@ -38,22 +41,28 @@ class SportNutritionApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<bool>(
-      valueListenable: themeNotifier,
-      builder: (context, isDarkMode, _) {
-        return MaterialApp(
-          debugShowCheckedModeBanner: false,
-          title: 'Sport Nutrition Store',
-          theme: AppTheme.light,
-          darkTheme: AppTheme.dark,
-          themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
-          home: const AuthGate(),
-          routes: {
-            '/login': (_) => const LoginScreen(),
-            '/register': (_) => const RegistrationScreen(),
-          },
-        );
-      },
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<AuthCubit>(create: (_) => AuthCubit()),
+        BlocProvider<CartBloc>(create: (_) => CartBloc()),
+      ],
+      child: ValueListenableBuilder<bool>(
+        valueListenable: themeNotifier,
+        builder: (context, isDarkMode, _) {
+          return MaterialApp(
+            debugShowCheckedModeBanner: false,
+            title: 'Sport Nutrition Store',
+            theme: AppTheme.light,
+            darkTheme: AppTheme.dark,
+            themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
+            home: const AuthGate(),
+            routes: {
+              '/login': (_) => const LoginScreen(),
+              '/register': (_) => const RegistrationScreen(),
+            },
+          );
+        },
+      ),
     );
   }
 }

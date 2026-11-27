@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'api_service.dart';
 import 'app_theme.dart';
-import 'cart_provider.dart';
+import 'cart_bloc.dart';
 import 'models.dart';
 
 class CatalogFeedScreen extends StatefulWidget {
@@ -87,56 +87,58 @@ class _CatalogFeedScreenState extends State<CatalogFeedScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final cartProvider = context.watch<CartProvider>();
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Cloud Store'),
-        automaticallyImplyLeading: false,
-        actions: [
-          IconButton(
-            icon: Icon(_isGridMode ? Icons.view_list : Icons.grid_view),
-            onPressed: () => setState(() => _isGridMode = !_isGridMode),
-          ),
-          Stack(
-            alignment: Alignment.center,
-            children: [
+    return BlocBuilder<CartBloc, CartState>(
+      builder: (context, cartState) {
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('Cloud Store'),
+            automaticallyImplyLeading: false,
+            actions: [
               IconButton(
-                icon: const Icon(Icons.shopping_cart_outlined, size: 26),
-                onPressed: widget.onOpenCart,
+                icon: Icon(_isGridMode ? Icons.view_list : Icons.grid_view),
+                onPressed: () => setState(() => _isGridMode = !_isGridMode),
               ),
-              if (cartProvider.totalCount > 0)
-                Positioned(
-                  top: 8,
-                  right: 8,
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
-                      color: AppColors.danger,
-                      shape: BoxShape.circle,
-                    ),
-                    constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-                    child: Text(
-                      '${cartProvider.totalCount}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.shopping_cart_outlined, size: 26),
+                    onPressed: widget.onOpenCart,
                   ),
-                ),
+                  if (cartState.count > 0)
+                    Positioned(
+                      top: 8,
+                      right: 8,
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: const BoxDecoration(
+                          color: AppColors.danger,
+                          shape: BoxShape.circle,
+                        ),
+                        constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                        child: Text(
+                          '${cartState.count}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(width: 8),
             ],
           ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: _buildBody(cartProvider),
+          body: _buildBody(cartState),
+        );
+      },
     );
   }
 
-  Widget _buildBody(CartProvider cartProvider) {
+  Widget _buildBody(CartState cartState) {
 
     if (_isLoading) {
       return const Center(
@@ -182,11 +184,11 @@ class _CatalogFeedScreenState extends State<CatalogFeedScreen> {
     return RefreshIndicator(
       color: AppColors.purpleGlow,
       onRefresh: _loadProducts,
-      child: _isGridMode ? _buildGrid(cartProvider) : _buildList(cartProvider),
+      child: _isGridMode ? _buildGrid(cartState) : _buildList(cartState),
     );
   }
 
-  Widget _buildList(CartProvider cartProvider) {
+  Widget _buildList(CartState cartState) {
     return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(), 
       padding: const EdgeInsets.all(16),
@@ -194,8 +196,8 @@ class _CatalogFeedScreenState extends State<CatalogFeedScreen> {
       separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final product = _currentProducts[index];
-        final isInCart = cartProvider.isInCart(product.id);
-        final quantity = cartProvider.items[product.id]?.quantity ?? 0;
+        final isInCart = cartState.isInCart(product.id);
+        final quantity = cartState.items[product.id]?.quantity ?? 0;
         final isFavorite = widget.favoriteIds.contains(product.id);
 
         return Dismissible(
@@ -297,12 +299,12 @@ class _CatalogFeedScreenState extends State<CatalogFeedScreen> {
                         children: [
                           IconButton(
                             icon: const Icon(Icons.remove_circle_outline, color: AppColors.muted),
-                            onPressed: () => cartProvider.removeFromCart(product.id),
+                            onPressed: () => context.read<CartBloc>().add(RemoveProductEvent(product.id)),
                           ),
                           Text('$quantity', style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.text)),
                           IconButton(
                             icon: const Icon(Icons.add_circle_outline, color: AppColors.purpleGlow),
-                            onPressed: () => cartProvider.addToCart(product),
+                            onPressed: () => context.read<CartBloc>().add(AddProductEvent(product)),
                           ),
                         ],
                       )
@@ -311,7 +313,7 @@ class _CatalogFeedScreenState extends State<CatalogFeedScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           backgroundColor: AppColors.purpleDeep,
                         ),
-                        onPressed: () => cartProvider.addToCart(product),
+                        onPressed: () => context.read<CartBloc>().add(AddProductEvent(product)),
                         child: const Text('Add', style: TextStyle(color: Colors.white)),
                       ),
               ],
@@ -322,7 +324,7 @@ class _CatalogFeedScreenState extends State<CatalogFeedScreen> {
     );
   }
 
-  Widget _buildGrid(CartProvider cartProvider) {
+  Widget _buildGrid(CartState cartState) {
     return GridView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16),
@@ -335,7 +337,7 @@ class _CatalogFeedScreenState extends State<CatalogFeedScreen> {
       itemCount: _currentProducts.length,
       itemBuilder: (context, index) {
         final product = _currentProducts[index];
-        final isInCart = cartProvider.isInCart(product.id);
+        final isInCart = cartState.isInCart(product.id);
         final isFavorite = widget.favoriteIds.contains(product.id);
 
         return Container(
@@ -425,7 +427,7 @@ class _CatalogFeedScreenState extends State<CatalogFeedScreen> {
                     padding: EdgeInsets.zero,
                     backgroundColor: isInCart ? AppColors.surfaceLight : AppColors.purpleDeep,
                   ),
-                  onPressed: () => cartProvider.addToCart(product),
+                  onPressed: () => context.read<CartBloc>().add(AddProductEvent(product)),
                   child: Text(
                     isInCart ? 'In Cart' : 'Add to Cart',
                     style: TextStyle(fontSize: 12, color: isInCart ? AppColors.text : Colors.white),

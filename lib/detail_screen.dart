@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'app_theme.dart';
-import 'cart_provider.dart';
+import 'cart_bloc.dart';
 import 'models.dart';
 
 class DetailScreen extends StatefulWidget {
@@ -122,9 +122,10 @@ class _DetailScreenState extends State<DetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final cartProvider = context.watch<CartProvider>();
     final product = widget.product;
-    final isInCart = cartProvider.isInCart(product.id);
+    final isInCart = context.select<CartBloc, bool>(
+      (bloc) => bloc.state.isInCart(product.id),
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -326,7 +327,7 @@ class _DetailScreenState extends State<DetailScreen> {
                     ),
                   ),
                   onPressed: () {
-                    cartProvider.addToCart(product);
+                    context.read<CartBloc>().add(AddProductEvent(product));
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text('${product.title} added to cart')),
                     );

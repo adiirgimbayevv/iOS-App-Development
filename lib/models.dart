@@ -110,3 +110,45 @@ class NoteItem {
     );
   }
 }
+
+class PhotoDiaryEntry {
+  final String id;
+  final String imagePath;
+  final String caption;
+  final double latitude;
+  final double longitude;
+  final double accuracy;
+  final String timestamp;
+
+  const PhotoDiaryEntry({
+    required this.id,
+    required this.imagePath,
+    required this.caption,
+    required this.latitude,
+    required this.longitude,
+    required this.accuracy,
+    required this.timestamp,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'imagePath': imagePath,
+        'caption': caption,
+        'latitude': latitude,
+        'longitude': longitude,
+        'accuracy': accuracy,
+        'timestamp': timestamp,
+      };
+
+  factory PhotoDiaryEntry.fromJson(Map<String, dynamic> json) {
+    return PhotoDiaryEntry(
+      id: (json['id'] ?? '').toString(),
+      imagePath: json['imagePath']?.toString() ?? '',
+      caption: json['caption']?.toString() ?? '',
+      latitude: (json['latitude'] as num?)?.toDouble() ?? 0.0,
+      longitude: (json['longitude'] as num?)?.toDouble() ?? 0.0,
+      accuracy: (json['accuracy'] as num?)?.toDouble() ?? 0.0,
+      timestamp: json['timestamp']?.toString() ?? '',
+    );
+  }
+}
