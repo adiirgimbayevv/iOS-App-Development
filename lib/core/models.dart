@@ -53,13 +53,27 @@ class Product {
     this.date = 'In Stock',
   });
 
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'price': price,
+        'description': description,
+        'category': category,
+        'imageUrl': imageUrl,
+        'images': images,
+        'rating': rating,
+        'reviewCount': reviewCount,
+        'date': date,
+      };
+
   factory Product.fromJson(Map<String, dynamic> json) {
     final rawImages = (json['images'] as List<dynamic>?)
             ?.map((e) => e.toString())
             .where((url) => url.isNotEmpty)
             .toList() ??
         [];
-    final thumb = json['thumbnail']?.toString() ??
+    final thumb = json['imageUrl']?.toString() ??
+        json['thumbnail']?.toString() ??
         json['image']?.toString() ??
         (rawImages.isNotEmpty ? rawImages.first : '');
     final gallery = rawImages.isNotEmpty ? rawImages : [thumb];
@@ -79,8 +93,10 @@ class Product {
           : (ratingRaw as num?)?.toDouble() ?? 0.0,
       reviewCount: ratingRaw is Map
           ? (ratingRaw['count'] as num?)?.toInt() ?? 0
-          : (reviews?.length ?? 0),
-      date: json['availabilityStatus']?.toString() ?? 'In Stock',
+          : (json['reviewCount'] as num?)?.toInt() ?? (reviews?.length ?? 0),
+      date: json['date']?.toString() ??
+          json['availabilityStatus']?.toString() ??
+          'In Stock',
     );
   }
 }
