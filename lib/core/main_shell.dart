@@ -333,6 +333,33 @@ class _ProfileTabState extends State<ProfileTab> {
                   ),
                   backgroundColor: AppColors.purple.withValues(alpha: 0.18),
                 ),
+                const SizedBox(height: 8),
+                FutureBuilder<String?>(
+                  future: AuthStorage().getAuthToken(),
+                  builder: (context, snapshot) {
+                    final hasToken = snapshot.data != null && snapshot.data!.isNotEmpty;
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          hasToken ? Icons.verified_user : Icons.lock_outline,
+                          size: 15,
+                          color: hasToken ? Colors.greenAccent : AppColors.muted,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          hasToken
+                              ? 'Encrypted Session (Keychain / KeyStore)'
+                              : 'Local Session Active',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: hasToken ? Colors.greenAccent : AppColors.muted,
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ],
             ),
           ),
