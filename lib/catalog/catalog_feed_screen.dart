@@ -7,6 +7,7 @@ import '../cart/cart_bloc.dart';
 import '../core/app_theme.dart';
 import '../core/models.dart';
 import 'api_service.dart';
+import 'deep_link_handler.dart';
 
 class CatalogFeedScreen extends StatefulWidget {
   final VoidCallback onOpenCart;
@@ -125,6 +126,11 @@ class _CatalogFeedScreenState extends State<CatalogFeedScreen> {
             title: const Text('Cloud Store'),
             automaticallyImplyLeading: false,
             actions: [
+              IconButton(
+                icon: const Icon(Icons.link),
+                tooltip: 'Open Deep Link',
+                onPressed: () => showDeepLinkTestDialog(context),
+              ),
               IconButton(
                 icon: Icon(_isGridMode ? Icons.view_list : Icons.grid_view),
                 onPressed: () => setState(() => _isGridMode = !_isGridMode),

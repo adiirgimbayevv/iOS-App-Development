@@ -3,15 +3,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'models.dart';
-import 'app_theme.dart';
-import 'auth_cubit.dart';
-import 'auth_storage.dart';
-import 'cart_bloc.dart';
-import 'cart_provider.dart';
-import 'login_screen.dart';
-import 'main_shell.dart';
-import 'registration_screen.dart';
+
+import 'auth/auth_cubit.dart';
+import 'auth/auth_storage.dart';
+import 'auth/login_screen.dart';
+import 'auth/registration_screen.dart';
+import 'cart/cart_bloc.dart';
+import 'cart/cart_provider.dart';
+import 'catalog/deep_link_handler.dart';
+import 'core/app_theme.dart';
+import 'core/main_shell.dart';
+import 'core/models.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -59,6 +61,16 @@ class SportNutritionApp extends StatelessWidget {
             routes: {
               '/login': (_) => const LoginScreen(),
               '/register': (_) => const RegistrationScreen(),
+            },
+            onGenerateRoute: (settings) {
+              final productId = parseProductDeepLink(settings.name);
+              if (productId != null) {
+                return MaterialPageRoute(
+                  settings: settings,
+                  builder: (_) => DeepLinkProductScreen(productId: productId),
+                );
+              }
+              return null;
             },
           );
         },
