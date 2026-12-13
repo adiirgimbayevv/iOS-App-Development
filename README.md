@@ -1,21 +1,68 @@
-<<<<<<< HEAD
-# my_app
+# Narxoz Sports Store & Photo Diary
 
-A new Flutter project.
+Cross-platform Flutter mobile application built for the **Mobile Development (RMPFlutter 3301)** Final Project at Narxoz University.
+
+## Key Features
+
+- **Authentication (`AuthCubit` + `BlocConsumer`)**: Login and registration with immutable `Equatable` states (`AuthInitial`, `AuthLoading`, `AuthSuccess`, `AuthError`), form validation, and demo login (`student@narxoz.kz` / `123456`).
+- **Live Cloud REST API (`DummyJSON Sports`)**: Async `http.get` requests to `https://dummyjson.com/products/category/sports-accessories` with 10-second timeout, type-safe `Product.fromJson`, and 3 UI states (`Loading` -> `Success Feed` -> `Error with Retry`), plus Pull-to-Refresh and List/Grid toggle.
+- **Product Details & Gallery**: Smooth `Hero` image transitions, swipeable `PageView.builder` photo carousel with animated dot indicators and page counter, and shareable deep link modal.
+- **Event-Driven Cart (`CartBloc`)**: Centralized state management (`AddProductEvent`, `RemoveProductEvent`, `ClearCartEvent`, `LoadCartEvent`) with real-time AppBar badge sync across all screens.
+- **Offline Persistence (`SharedPreferences` + JSON)**: Pre-loaded Dark/Light theme before `runApp()` (no launch flicker), offline caching of cart items, favorites, notes vault, and geotagged photo diary entries that survive app force-quit & cold restart.
+- **Multimedia & Hardware (`PhotoDiaryScreen`)**: Camera/Gallery capture via `image_picker` (compressed to 80% quality, max 1080px) + live browser webcam viewfinder on Web, real-time GPS coordinates & accuracy via `geolocator`, and native Android/iOS runtime permissions.
+
+## Bonus Features
+
+- **Encrypted Session Storage (`flutter_secure_storage`)**: Encrypts session data and auth tokens in iOS Keychain / Android KeyStore.
+- **Deep Linking (`narxoz://store/product/{id}`)**: Native Android `AndroidManifest.xml` intent filter, iOS `Info.plist` URL scheme, `onGenerateRoute` handler, and in-app test dialog.
+- **Real-Time Debounced Search**: 300 ms `Timer` debounce filter in `CatalogFeedScreen`.
+- **Custom App Icon & Native Splash**: Configured via `flutter_native_splash` and `flutter_launcher_icons`.
+
+## Project Structure
+
+```text
+lib/
+├── main.dart
+├── auth/
+│   ├── auth_cubit.dart
+│   ├── auth_storage.dart
+│   ├── login_screen.dart
+│   └── registration_screen.dart
+├── cart/
+│   ├── cart_bloc.dart
+│   ├── cart_provider.dart
+│   └── cart_view_screen.dart
+├── catalog/
+│   ├── api_service.dart
+│   ├── catalog_feed_screen.dart
+│   ├── deep_link_handler.dart
+│   └── detail_screen.dart
+├── core/
+│   ├── app_theme.dart
+│   ├── main_shell.dart
+│   ├── models.dart
+│   └── sample_data.dart
+├── diary/
+│   ├── photo_diary_screen.dart
+│   ├── web_camera_stub.dart
+│   └── web_camera_web.dart
+├── vault/
+│   └── notes_vault_screen.dart
+└── labs/
+    ├── lab4.dart
+    └── lab5.dart
+```
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
+```bash
+flutter pub get
+flutter run
+```
 
-A few resources to get you started if this is your first Flutter project:
+To run static analysis and tests:
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
-=======
-# iOS-App-Development
->>>>>>> 7e8d1e3653327acdd084c72ba794ed9f0b5d057c
+```bash
+flutter analyze
+flutter test
+```
