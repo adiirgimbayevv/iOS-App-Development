@@ -4,7 +4,12 @@ Cross-platform Flutter mobile application built for the **Mobile Development (RM
 
 ## Key Features
 
-- **Authentication (`AuthCubit` + `BlocConsumer`)**: Login and registration with immutable `Equatable` states (`AuthInitial`, `AuthLoading`, `AuthSuccess`, `AuthError`), form validation, and demo login (`student@narxoz.kz` / `123456`).
+- **Authentication (`AuthCubit` + `BlocConsumer` + Supabase)**: Role-based login & registration (`Guest`, `Athlete`, `Trainer`) backed by Supabase PostgreSQL (`app_users`) with offline fallback and 1-tap demo credentials (`guest@narxoz.kz`, `athlete@narxoz.kz`, `trainer@narxoz.kz` / `123456`).
+- **Role-Based Dashboards (Supabase PostgreSQL)**:
+  - **Guest**: Default Sport Nutrition Store (`Feed`, `Favorites`, `Vault`, `Profile`).
+  - **Athlete**: Extra **`Training`** tab (*My Training Program*) synced live with Supabase `training_programs` (add, toggle completed, delete).
+  - **Trainer**: Extra **`Students`** tab (*My Students*) synced live with Supabase `student_results` (add athlete, update results & progress slider, delete).
+  - **Photo Diary (GPS Journal)**: Accessible cleanly from `Profile` for all roles.
 - **Live Cloud REST API (`Sport Nutrition JSON API`)**: Async `http.get` requests to the hosted cloud JSON endpoint (`https://raw.githubusercontent.com/adiirgimbayevv/iOS-App-Development/main/api/products.json`) with 10-second timeout, type-safe `Product.fromJson`, and 3 UI states (`Loading` -> `Success Feed` -> `Error with Retry`), plus Pull-to-Refresh and List/Grid toggle.
 - **Product Details & Gallery**: Smooth `Hero` image transitions, swipeable `PageView.builder` photo carousel with animated dot indicators and page counter, and shareable deep link modal.
 - **Event-Driven Cart (`CartBloc`)**: Centralized state management (`AddProductEvent`, `RemoveProductEvent`, `ClearCartEvent`, `LoadCartEvent`) with real-time AppBar badge sync across all screens.

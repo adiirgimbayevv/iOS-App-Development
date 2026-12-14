@@ -186,3 +186,93 @@ class PhotoDiaryEntry {
     );
   }
 }
+
+class TrainingProgramItem {
+  final String id;
+  final String userEmail;
+  final String dayLabel;
+  final String title;
+  final String exercises;
+  final bool isCompleted;
+
+  const TrainingProgramItem({
+    required this.id,
+    required this.userEmail,
+    required this.dayLabel,
+    required this.title,
+    required this.exercises,
+    this.isCompleted = false,
+  });
+
+  TrainingProgramItem copyWith({
+    String? dayLabel,
+    String? title,
+    String? exercises,
+    bool? isCompleted,
+  }) {
+    return TrainingProgramItem(
+      id: id,
+      userEmail: userEmail,
+      dayLabel: dayLabel ?? this.dayLabel,
+      title: title ?? this.title,
+      exercises: exercises ?? this.exercises,
+      isCompleted: isCompleted ?? this.isCompleted,
+    );
+  }
+
+  factory TrainingProgramItem.fromJson(Map<String, dynamic> json) {
+    return TrainingProgramItem(
+      id: (json['id'] ?? '').toString(),
+      userEmail: json['user_email']?.toString() ?? '',
+      dayLabel: json['day_label']?.toString() ?? 'Day',
+      title: json['title']?.toString() ?? '',
+      exercises: json['exercises']?.toString() ?? '',
+      isCompleted: json['is_completed'] as bool? ?? false,
+    );
+  }
+}
+
+class StudentResultItem {
+  final String id;
+  final String trainerEmail;
+  final String studentName;
+  final String goal;
+  final String resultSummary;
+  final int progressPercent;
+
+  const StudentResultItem({
+    required this.id,
+    required this.trainerEmail,
+    required this.studentName,
+    required this.goal,
+    required this.resultSummary,
+    this.progressPercent = 50,
+  });
+
+  StudentResultItem copyWith({
+    String? studentName,
+    String? goal,
+    String? resultSummary,
+    int? progressPercent,
+  }) {
+    return StudentResultItem(
+      id: id,
+      trainerEmail: trainerEmail,
+      studentName: studentName ?? this.studentName,
+      goal: goal ?? this.goal,
+      resultSummary: resultSummary ?? this.resultSummary,
+      progressPercent: progressPercent ?? this.progressPercent,
+    );
+  }
+
+  factory StudentResultItem.fromJson(Map<String, dynamic> json) {
+    return StudentResultItem(
+      id: (json['id'] ?? '').toString(),
+      trainerEmail: json['trainer_email']?.toString() ?? '',
+      studentName: json['student_name']?.toString() ?? '',
+      goal: json['goal']?.toString() ?? '',
+      resultSummary: json['result_summary']?.toString() ?? '',
+      progressPercent: (json['progress_percent'] as num?)?.toInt() ?? 0,
+    );
+  }
+}

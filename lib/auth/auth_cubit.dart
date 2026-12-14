@@ -58,25 +58,47 @@ class AuthCubit extends Cubit<AuthState> {
     }
 
     emit(const AuthLoading());
-    await Future.delayed(const Duration(milliseconds: 900));
+    await Future.delayed(const Duration(milliseconds: 600));
 
-    if (trimmedEmail.toLowerCase() == 'student@narxoz.kz' &&
-        password == '123456') {
-      const demoUser = AppUser(
+    final normalized = trimmedEmail.toLowerCase();
+    final demoAccounts = <String, AppUser>{
+      'guest@narxoz.kz': const AppUser(
+        fullName: 'Guest Shopper',
+        email: 'guest@narxoz.kz',
+        role: 'Guest',
+        password: '123456',
+      ),
+      'athlete@narxoz.kz': const AppUser(
+        fullName: 'Narxoz Athlete',
+        email: 'athlete@narxoz.kz',
+        role: 'Athlete',
+        password: '123456',
+      ),
+      'student@narxoz.kz': const AppUser(
         fullName: 'Narxoz Student',
         email: 'student@narxoz.kz',
         role: 'Athlete',
         password: '123456',
-      );
+      ),
+      'trainer@narxoz.kz': const AppUser(
+        fullName: 'Coach Bekzat',
+        email: 'trainer@narxoz.kz',
+        role: 'Trainer',
+        password: '123456',
+      ),
+    };
+
+    if (demoAccounts.containsKey(normalized) && password == '123456') {
+      final demoUser = demoAccounts[normalized]!;
       await _authStorage.register(demoUser);
       await _authStorage.login(
         email: demoUser.email,
         password: demoUser.password,
       );
       emit(
-        const AuthSuccess(
-          username: 'Narxoz Student',
-          email: 'student@narxoz.kz',
+        AuthSuccess(
+          username: demoUser.fullName,
+          email: demoUser.email,
           user: demoUser,
         ),
       );

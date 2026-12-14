@@ -377,7 +377,6 @@ class _PhotoDiaryScreenState extends State<PhotoDiaryScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Narxoz Photo Journal'),
-        automaticallyImplyLeading: false,
         actions: [
           IconButton(
             icon: const Icon(Icons.add_a_photo_outlined),

@@ -27,9 +27,9 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   bool _termsAccepted = false;
   bool _termsError = false;
   bool _loading = false;
-  String _selectedRole = 'Customer';
+  String _selectedRole = 'Guest';
 
-  final List<String> _roles = ['Customer', 'Trainer', 'Athlete'];
+  final List<String> _roles = ['Guest', 'Athlete', 'Trainer'];
 
   @override
   void dispose() {

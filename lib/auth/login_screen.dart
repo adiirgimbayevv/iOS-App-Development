@@ -14,10 +14,17 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController(text: 'student@narxoz.kz');
+  final _emailController = TextEditingController(text: 'athlete@narxoz.kz');
   final _passwordController = TextEditingController(text: '123456');
 
   bool _obscured = true;
+
+  void _fillDemo(String email) {
+    setState(() {
+      _emailController.text = email;
+      _passwordController.text = '123456';
+    });
+  }
 
   @override
   void dispose() {
@@ -113,11 +120,34 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             const SizedBox(height: 6),
                             const Text(
-                              'Log in with AuthCubit (student@narxoz.kz / 123456)',
+                              'Quick role demo (password: 123456)',
                               style: TextStyle(color: AppColors.muted),
                               textAlign: TextAlign.center,
                             ),
-                            const SizedBox(height: 32),
+                            const SizedBox(height: 12),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              alignment: WrapAlignment.center,
+                              children: [
+                                ActionChip(
+                                  avatar: const Icon(Icons.shopping_bag, size: 16, color: AppColors.purpleGlow),
+                                  label: const Text('Guest'),
+                                  onPressed: () => _fillDemo('guest@narxoz.kz'),
+                                ),
+                                ActionChip(
+                                  avatar: const Icon(Icons.emoji_events, size: 16, color: AppColors.purpleGlow),
+                                  label: const Text('Athlete'),
+                                  onPressed: () => _fillDemo('athlete@narxoz.kz'),
+                                ),
+                                ActionChip(
+                                  avatar: const Icon(Icons.sports, size: 16, color: AppColors.purpleGlow),
+                                  label: const Text('Trainer'),
+                                  onPressed: () => _fillDemo('trainer@narxoz.kz'),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 24),
                             TextFormField(
                               controller: _emailController,
                               keyboardType: TextInputType.emailAddress,

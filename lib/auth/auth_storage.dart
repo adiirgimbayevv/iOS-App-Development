@@ -4,8 +4,10 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/models.dart';
+import '../core/supabase_service.dart';
 
 class AuthStorage {
+  final SupabaseService _supabase = SupabaseService();
   static const _usersKey = 'registered_users_json';
   static const _legacyUsersKey = 'registered_users';
   static const _sessionUserKey = 'session_user_json';
@@ -94,16 +96,22 @@ class AuthStorage {
   }
 
   Future<String?> register(AppUser user) async {
+    try {
+      final remote = await _supabase.fetchUserByEmail(user.email);
+      if (remote != null) {
+        return 'An account with this email already exists. Please log in.';
+      }
+      await _supabase.upsertUser(user);
+    } catch (_) {}
+
     final users = await getUsers();
     final exists = users.any(
       (u) => u.email.toLowerCase() == user.email.toLowerCase(),
     );
-    if (exists) {
-      return 'An account with this email already exists. Please log in.';
+    if (!exists) {
+      users.add(user);
+      await _saveUsers(users);
     }
-
-    users.add(user);
-    await _saveUsers(users);
     await _setSession(user);
     return null;
   }
@@ -112,6 +120,17 @@ class AuthStorage {
     required String email,
     required String password,
   }) async {
+    try {
+      final remoteUser = await _supabase.fetchUserByEmail(email);
+      if (remoteUser != null) {
+        if (remoteUser.password != password) {
+          return 'Incorrect password.';
+        }
+        await _setSession(remoteUser);
+        return null;
+      }
+    } catch (_) {}
+
     final users = await getUsers();
     AppUser? found;
     for (final user in users) {

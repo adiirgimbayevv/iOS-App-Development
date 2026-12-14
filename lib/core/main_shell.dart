@@ -3,11 +3,13 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../athlete/training_program_screen.dart';
 import '../auth/auth_storage.dart';
 import '../cart/cart_view_screen.dart';
 import '../catalog/catalog_feed_screen.dart';
 import '../catalog/detail_screen.dart';
 import '../diary/photo_diary_screen.dart';
+import '../trainer/students_screen.dart';
 import '../vault/notes_vault_screen.dart';
 import 'app_theme.dart';
 import 'models.dart';
@@ -97,7 +99,11 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = [
+    final role = widget.user.role;
+    final isAthlete = role == 'Athlete';
+    final isTrainer = role == 'Trainer';
+
+    final pages = <Widget>[
       CatalogFeedScreen(
         favoriteIds: _favoriteIds,
         onOpenDetail: _openDetail,
@@ -114,14 +120,52 @@ class _MainShellState extends State<MainShell> {
         onOpenDetail: _openDetail,
         onToggleFavorite: _toggleFavorite,
       ),
-      const PhotoDiaryScreen(),
+      if (isAthlete) TrainingProgramScreen(user: widget.user),
+      if (isTrainer) StudentsScreen(user: widget.user),
       const NotesVaultScreen(),
       ProfileTab(user: widget.user),
     ];
 
+    final navItems = <BottomNavigationBarItem>[
+      const BottomNavigationBarItem(
+        icon: Icon(Icons.storefront_outlined),
+        activeIcon: Icon(Icons.storefront),
+        label: 'Feed',
+      ),
+      const BottomNavigationBarItem(
+        icon: Icon(Icons.favorite_border),
+        activeIcon: Icon(Icons.favorite),
+        label: 'Favorites',
+      ),
+      if (isAthlete)
+        const BottomNavigationBarItem(
+          icon: Icon(Icons.fitness_center_outlined),
+          activeIcon: Icon(Icons.fitness_center),
+          label: 'Training',
+        ),
+      if (isTrainer)
+        const BottomNavigationBarItem(
+          icon: Icon(Icons.groups_outlined),
+          activeIcon: Icon(Icons.groups),
+          label: 'Students',
+        ),
+      const BottomNavigationBarItem(
+        icon: Icon(Icons.note_alt_outlined),
+        activeIcon: Icon(Icons.note_alt),
+        label: 'Vault',
+      ),
+      const BottomNavigationBarItem(
+        icon: Icon(Icons.person_outline),
+        activeIcon: Icon(Icons.person),
+        label: 'Profile',
+      ),
+    ];
+
+    final safeIndex = _currentIndex.clamp(0, pages.length - 1);
+
     return Scaffold(
       body: IndexedStack(
-        index: _currentIndex,
+        index: safeIndex,
         children: pages,
       ),
       bottomNavigationBar: Container(
@@ -130,37 +174,11 @@ class _MainShellState extends State<MainShell> {
           color: AppColors.surface,
         ),
         child: BottomNavigationBar(
-          currentIndex: _currentIndex,
+          currentIndex: safeIndex,
           backgroundColor: Colors.transparent,
           elevation: 0,
           onTap: (index) => setState(() => _currentIndex = index),
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.storefront_outlined),
-              activeIcon: Icon(Icons.storefront),
-              label: 'Feed',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.favorite_border),
-              activeIcon: Icon(Icons.favorite),
-              label: 'Favorites',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.camera_alt_outlined),
-              activeIcon: Icon(Icons.camera_alt),
-              label: 'Diary',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.note_alt_outlined),
-              activeIcon: Icon(Icons.note_alt),
-              label: 'Vault',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline),
-              activeIcon: Icon(Icons.person),
-              label: 'Profile',
-            ),
-          ],
+          items: navItems,
         ),
       ),
     );
@@ -252,11 +270,11 @@ class _ProfileTabState extends State<ProfileTab> {
   String get _roleHint {
     switch (widget.user.role) {
       case 'Trainer':
-        return 'Trainer space (coming soon): client plans, supplement guides, and coaching tools.';
+        return 'Trainer space active: manage your students and track their results live in Supabase via the Students tab.';
       case 'Athlete':
-        return 'Athlete space (coming soon): training nutrition, macros, and recovery tips.';
+        return 'Athlete space active: follow and update your weekly workout schedule live in Supabase via the Training tab.';
       default:
-        return 'Customer space (coming soon): shop deals, orders, and recommendations.';
+        return 'Guest shopper mode: browse Sport Nutrition catalog, save favorites, and manage your cart.';
     }
   }
 
@@ -436,6 +454,25 @@ class _ProfileTabState extends State<ProfileTab> {
             ),
           ],
           const SizedBox(height: 24),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.camera_alt_outlined, color: AppColors.purpleGlow),
+            title: const Text(
+              'Photo Diary (GPS Journal)',
+              style: TextStyle(color: AppColors.text),
+            ),
+            subtitle: const Text(
+              'Camera, gallery & geotagged moments',
+              style: TextStyle(color: AppColors.muted),
+            ),
+            trailing: const Icon(Icons.chevron_right, color: AppColors.muted),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PhotoDiaryScreen()),
+              );
+            },
+          ),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.settings, color: AppColors.purpleGlow),
