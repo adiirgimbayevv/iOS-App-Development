@@ -523,17 +523,18 @@ class ProductCard extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: Container(
+                child: Image.network(
+                  product.imageUrl,
                   width: 80,
                   height: 80,
-                  color: Colors.white,
-                  padding: const EdgeInsets.all(6),
-                  child: Image.network(
-                    product.imageUrl,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => const Icon(
-                      Icons.broken_image,
-                      color: AppColors.muted,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => Container(
+                    width: 80,
+                    height: 80,
+                    color: AppColors.surfaceLight,
+                    child: const Icon(
+                      Icons.fitness_center,
+                      color: AppColors.purpleGlow,
                     ),
                   ),
                 ),

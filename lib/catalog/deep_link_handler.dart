@@ -29,7 +29,7 @@ String? parseProductDeepLink(String? rawLink) {
 }
 
 Future<void> showDeepLinkTestDialog(BuildContext context) async {
-  final controller = TextEditingController(text: 'narxoz://store/product/137');
+  final controller = TextEditingController(text: 'narxoz://store/product/1');
   await showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(

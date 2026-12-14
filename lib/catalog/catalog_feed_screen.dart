@@ -123,7 +123,7 @@ class _CatalogFeedScreenState extends State<CatalogFeedScreen> {
       builder: (context, cartState) {
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Cloud Store'),
+            title: const Text('Sport Nutrition Store'),
             automaticallyImplyLeading: false,
             actions: [
               IconButton(
@@ -228,7 +228,7 @@ class _CatalogFeedScreenState extends State<CatalogFeedScreen> {
             onChanged: _onSearchChanged,
             style: const TextStyle(color: AppColors.text),
             decoration: InputDecoration(
-              hintText: 'Search sports gear...',
+              hintText: 'Search protein, creatine, BCAA...',
               prefixIcon: const Icon(Icons.search),
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               suffixIcon: _searchController.text.isNotEmpty
@@ -312,19 +312,16 @@ class _CatalogFeedScreenState extends State<CatalogFeedScreen> {
                     tag: 'product_image_${product.id}',
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(12),
-                      child: Container(
-                        color: Colors.white,
-                        padding: const EdgeInsets.all(4),
-                        child: Image.network(
-                          product.imageUrl,
-                          width: 68,
-                          height: 68,
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, _, _) => const SizedBox(
-                            width: 68,
-                            height: 68,
-                            child: Icon(Icons.broken_image, color: AppColors.muted),
-                          ),
+                      child: Image.network(
+                        product.imageUrl,
+                        width: 72,
+                        height: 72,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => Container(
+                          width: 72,
+                          height: 72,
+                          color: AppColors.surfaceLight,
+                          child: const Icon(Icons.fitness_center, color: AppColors.purpleGlow),
                         ),
                       ),
                     ),
@@ -464,17 +461,18 @@ class _CatalogFeedScreenState extends State<CatalogFeedScreen> {
                       tag: 'product_image_${product.id}',
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(12),
-                        child: Container(
+                        child: SizedBox(
                           height: 110,
                           width: double.infinity,
-                          color: Colors.white,
-                          padding: const EdgeInsets.all(8),
                           child: Image.network(
                             product.imageUrl,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, _, _) => const Icon(
-                              Icons.broken_image,
-                              color: AppColors.muted,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => Container(
+                              color: AppColors.surfaceLight,
+                              child: const Icon(
+                                Icons.fitness_center,
+                                color: AppColors.purpleGlow,
+                              ),
                             ),
                           ),
                         ),

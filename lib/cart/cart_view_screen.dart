@@ -73,19 +73,16 @@ class CartViewScreen extends StatelessWidget {
                               children: [
                                 ClipRRect(
                                   borderRadius: BorderRadius.circular(10),
-                                  child: Container(
-                                    color: Colors.white,
-                                    padding: const EdgeInsets.all(4),
-                                    child: Image.network(
-                                      product.imageUrl,
-                                      width: 56,
-                                      height: 56,
-                                      fit: BoxFit.contain,
-                                      errorBuilder: (_, _, _) => const SizedBox(
-                                        width: 56,
-                                        height: 56,
-                                        child: Icon(Icons.broken_image, color: AppColors.muted),
-                                      ),
+                                  child: Image.network(
+                                    product.imageUrl,
+                                    width: 60,
+                                    height: 60,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, _, _) => Container(
+                                      width: 60,
+                                      height: 60,
+                                      color: AppColors.surfaceLight,
+                                      child: const Icon(Icons.fitness_center, color: AppColors.purpleGlow),
                                     ),
                                   ),
                                 ),

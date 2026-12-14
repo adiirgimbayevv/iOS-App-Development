@@ -1,0 +1,157 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "title": "Optimum Nutrition Gold Standard Whey",
+      "description": "24g of pure whey protein isolate & concentrate per serving with 5.5g naturally occurring BCAAs for fast muscle recovery and lean growth.",
+      "category": "Protein",
+      "price": 54.99,
+      "rating": 4.9,
+      "availabilityStatus": "In Stock",
+      "thumbnail": "https://images.unsplash.com/photo-1593095948071-474c5cc2989d?w=800",
+      "images": [
+        "https://images.unsplash.com/photo-1593095948071-474c5cc2989d?w=800",
+        "https://images.unsplash.com/photo-1579722821273-0f6c7d44362f?w=800",
+        "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800"
+      ],
+      "reviews": [
+        { "rating": 5, "comment": "Best mixing whey protein." },
+        { "rating": 5, "comment": "Great chocolate flavor." },
+        { "rating": 5, "comment": "Fast recovery after gym." }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Micronized Creatine Monohydrate 500g",
+      "description": "100% pure unflavored micronized creatine monohydrate to boost strength, explosive power, and rapid ATP regeneration. 5g per scoop.",
+      "category": "Creatine",
+      "price": 19.99,
+      "rating": 4.8,
+      "availabilityStatus": "In Stock",
+      "thumbnail": "https://images.unsplash.com/photo-1579722821273-0f6c7d44362f?w=800",
+      "images": [
+        "https://images.unsplash.com/photo-1579722821273-0f6c7d44362f?w=800",
+        "https://images.unsplash.com/photo-1593095948071-474c5cc2989d?w=800",
+        "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800"
+      ],
+      "reviews": [
+        { "rating": 5, "comment": "Dissolves easily in water." },
+        { "rating": 5, "comment": "Noticeable strength gain in 2 weeks." }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "C4 Original Pre-Workout Energy",
+      "description": "Explosive pre-workout blend powered by 150mg caffeine, CarnoSyn Beta-Alanine, and Arginine AKG for laser focus and endurance.",
+      "category": "Pre-Workout",
+      "price": 32.50,
+      "rating": 4.7,
+      "availabilityStatus": "In Stock",
+      "thumbnail": "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800",
+      "images": [
+        "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800",
+        "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800",
+        "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=800"
+      ],
+      "reviews": [
+        { "rating": 5, "comment": "Insane focus without crash." },
+        { "rating": 4, "comment": "Great fruit punch taste." }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "XTEND Original BCAA 7g Recovery",
+      "description": "Research-backed 2:1:1 ratio of leucine, isoleucine, and valine combined with hydrating electrolytes for intra-workout recovery.",
+      "category": "BCAA",
+      "price": 26.90,
+      "rating": 4.8,
+      "availabilityStatus": "In Stock",
+      "thumbnail": "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=800",
+      "images": [
+        "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=800",
+        "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800",
+        "https://images.unsplash.com/photo-1593095948071-474c5cc2989d?w=800"
+      ],
+      "reviews": [
+        { "rating": 5, "comment": "Zero sugar and super refreshing." },
+        { "rating": 5, "comment": "Reduces soreness after leg day." }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Serious Mass High-Calorie Gainer",
+      "description": "1250 calories and 50g blended protein per serving with complex carbohydrates, creatine, and glutamine for serious weight and mass gain.",
+      "category": "Mass Gainer",
+      "price": 62.00,
+      "rating": 4.6,
+      "availabilityStatus": "In Stock",
+      "thumbnail": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800",
+      "images": [
+        "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800",
+        "https://images.unsplash.com/photo-1593095948071-474c5cc2989d?w=800",
+        "https://images.unsplash.com/photo-1579722821273-0f6c7d44362f?w=800"
+      ],
+      "reviews": [
+        { "rating": 5, "comment": "Helped me gain 4 kg cleanly." },
+        { "rating": 4, "comment": "Thick shake, best blended with milk." }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Ultra Omega-3 Fish Oil 1000mg",
+      "description": "High-potency molecularly distilled EPA & DHA fatty acids supporting joint mobility, cardiovascular health, and inflammation recovery.",
+      "category": "Vitamins",
+      "price": 15.99,
+      "rating": 4.9,
+      "availabilityStatus": "In Stock",
+      "thumbnail": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=800",
+      "images": [
+        "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=800",
+        "https://images.unsplash.com/photo-1579722821273-0f6c7d44362f?w=800",
+        "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=800"
+      ],
+      "reviews": [
+        { "rating": 5, "comment": "No fishy aftertaste at all." },
+        { "rating": 5, "comment": "Essential daily supplement." }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "ISO100 Hydrolyzed Whey Isolate",
+      "description": "Ultra-fast digesting 25g hydrolyzed whey protein isolate with less than 1g sugar and fat for peak post-training absorption.",
+      "category": "Protein",
+      "price": 69.99,
+      "rating": 4.9,
+      "availabilityStatus": "In Stock",
+      "thumbnail": "https://images.unsplash.com/photo-1593095948071-474c5cc2989d?w=800",
+      "images": [
+        "https://images.unsplash.com/photo-1593095948071-474c5cc2989d?w=800",
+        "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=800",
+        "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800"
+      ],
+      "reviews": [
+        { "rating": 5, "comment": "Zero bloating, super clean." },
+        { "rating": 5, "comment": "Best isolate on the market." }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Opti-Men Daily Performance Multivitamin",
+      "description": "75+ active ingredients including essential vitamins, minerals, amino acids, and botanical extracts tailored for active athletes.",
+      "category": "Vitamins",
+      "price": 24.50,
+      "rating": 4.8,
+      "availabilityStatus": "In Stock",
+      "thumbnail": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=800",
+      "images": [
+        "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=800",
+        "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800",
+        "https://images.unsplash.com/photo-1593095948071-474c5cc2989d?w=800"
+      ],
+      "reviews": [
+        { "rating": 5, "comment": "Great daily energy boost." },
+        { "rating": 5, "comment": "Complete vitamin profile." }
+      ]
+    }
+  ]
+}

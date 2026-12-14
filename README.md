@@ -5,7 +5,7 @@ Cross-platform Flutter mobile application built for the **Mobile Development (RM
 ## Key Features
 
 - **Authentication (`AuthCubit` + `BlocConsumer`)**: Login and registration with immutable `Equatable` states (`AuthInitial`, `AuthLoading`, `AuthSuccess`, `AuthError`), form validation, and demo login (`student@narxoz.kz` / `123456`).
-- **Live Cloud REST API (`DummyJSON Sports`)**: Async `http.get` requests to `https://dummyjson.com/products/category/sports-accessories` with 10-second timeout, type-safe `Product.fromJson`, and 3 UI states (`Loading` -> `Success Feed` -> `Error with Retry`), plus Pull-to-Refresh and List/Grid toggle.
+- **Live Cloud REST API (`Sport Nutrition JSON API`)**: Async `http.get` requests to the hosted cloud JSON endpoint (`https://raw.githubusercontent.com/adiirgimbayevv/iOS-App-Development/main/api/products.json`) with 10-second timeout, type-safe `Product.fromJson`, and 3 UI states (`Loading` -> `Success Feed` -> `Error with Retry`), plus Pull-to-Refresh and List/Grid toggle.
 - **Product Details & Gallery**: Smooth `Hero` image transitions, swipeable `PageView.builder` photo carousel with animated dot indicators and page counter, and shareable deep link modal.
 - **Event-Driven Cart (`CartBloc`)**: Centralized state management (`AddProductEvent`, `RemoveProductEvent`, `ClearCartEvent`, `LoadCartEvent`) with real-time AppBar badge sync across all screens.
 - **Offline Persistence (`SharedPreferences` + JSON)**: Pre-loaded Dark/Light theme before `runApp()` (no launch flicker), offline caching of cart items, favorites, notes vault, and geotagged photo diary entries that survive app force-quit & cold restart.

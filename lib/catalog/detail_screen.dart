@@ -160,9 +160,10 @@ class _DetailScreenState extends State<DetailScreen> {
                         height: 280,
                         width: double.infinity,
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: AppColors.surfaceLight,
                           borderRadius: BorderRadius.circular(20),
                         ),
+                        clipBehavior: Clip.antiAlias,
                         child: PageView.builder(
                           controller: _pageController,
                           itemCount: _galleryImages.length,
@@ -170,15 +171,16 @@ class _DetailScreenState extends State<DetailScreen> {
                             setState(() => _currentPage = index);
                           },
                           itemBuilder: (context, index) {
-                            final imageWidget = Padding(
-                              padding: const EdgeInsets.all(24),
-                              child: Image.network(
-                                _galleryImages[index],
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, _, _) => const Icon(
-                                  Icons.broken_image,
+                            final imageWidget = Image.network(
+                              _galleryImages[index],
+                              fit: BoxFit.cover,
+                              width: double.infinity,
+                              errorBuilder: (_, _, _) => Container(
+                                color: AppColors.surfaceLight,
+                                child: const Icon(
+                                  Icons.fitness_center,
                                   size: 64,
-                                  color: AppColors.muted,
+                                  color: AppColors.purpleGlow,
                                 ),
                               ),
                             );
