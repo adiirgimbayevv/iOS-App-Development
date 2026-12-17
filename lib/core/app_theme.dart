@@ -14,7 +14,10 @@ class AppColors {
 }
 
 class AppTheme {
-  static ThemeData get dark {
+  static final ThemeData dark = _buildDark();
+  static final ThemeData light = _buildLight();
+
+  static ThemeData _buildDark() {
     final scheme = ColorScheme.dark(
       surface: AppColors.surface,
       primary: AppColors.purple,
@@ -135,60 +138,60 @@ class AppTheme {
     );
   }
 
-  static ThemeData get light {
+  static ThemeData _buildLight() {
     final scheme = ColorScheme.light(
-      surface: Colors.white,
+      surface: const Color(0xFFF3F1F8),
       primary: AppColors.purpleDeep,
       onPrimary: Colors.white,
       secondary: AppColors.purple,
       onSecondary: Colors.white,
       error: AppColors.danger,
       onError: Colors.white,
-      onSurface: const Color(0xFF1A102B),
-      outline: const Color(0xFFD8CEEE),
+      onSurface: const Color(0xFF231B33),
+      outline: const Color(0xFFD5CFE3),
     );
 
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
       colorScheme: scheme,
-      scaffoldBackgroundColor: const Color(0xFFF6F3FC),
-      canvasColor: const Color(0xFFF6F3FC),
+      scaffoldBackgroundColor: const Color(0xFFE9E6F2),
+      canvasColor: const Color(0xFFE9E6F2),
       appBarTheme: const AppBarTheme(
-        backgroundColor: Color(0xFFF6F3FC),
-        foregroundColor: Color(0xFF1A102B),
+        backgroundColor: Color(0xFFE9E6F2),
+        foregroundColor: Color(0xFF231B33),
         elevation: 0,
         centerTitle: true,
         titleTextStyle: TextStyle(
-          color: Color(0xFF1A102B),
+          color: Color(0xFF231B33),
           fontSize: 18,
           fontWeight: FontWeight.bold,
         ),
-        iconTheme: IconThemeData(color: Color(0xFF1A102B)),
+        iconTheme: IconThemeData(color: Color(0xFF231B33)),
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        backgroundColor: Colors.white,
+        backgroundColor: Color(0xFFF3F1F8),
         selectedItemColor: AppColors.purpleDeep,
-        unselectedItemColor: Color(0xFF7B6F91),
+        unselectedItemColor: Color(0xFF746A8A),
         type: BottomNavigationBarType.fixed,
         elevation: 0,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
+        fillColor: const Color(0xFFF8F7FC),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
         floatingLabelBehavior: FloatingLabelBehavior.auto,
-        labelStyle: const TextStyle(color: Color(0xFF6E6285)),
+        labelStyle: const TextStyle(color: Color(0xFF6B6280)),
         floatingLabelStyle: const TextStyle(
           color: AppColors.purpleDeep,
           fontWeight: FontWeight.w600,
         ),
         hintStyle: const TextStyle(color: Color(0xFF8C80A3)),
         prefixIconColor: AppColors.purpleDeep,
-        suffixIconColor: const Color(0xFF6E6285),
+        suffixIconColor: const Color(0xFF6B6280),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFFD8CEEE)),
+          borderSide: const BorderSide(color: Color(0xFFD5CFE3)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),

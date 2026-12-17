@@ -66,11 +66,9 @@ class _NotesVaultScreenState extends State<NotesVaultScreen> {
   }
 
   Future<void> _toggleTheme(bool value) async {
+    SportNutritionApp.themeNotifier.value = value;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_themeKey, value);
-    SportNutritionApp.themeNotifier.value = value;
-    if (!mounted) return;
-    setState(() {});
   }
 
   Future<void> _saveUsername() async {
@@ -135,11 +133,12 @@ class _NotesVaultScreenState extends State<NotesVaultScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardColor = isDark ? AppColors.surface : Colors.white;
-    final borderColor = isDark ? AppColors.border : const Color(0xFFD8CEEE);
-    final textColor = isDark ? AppColors.text : const Color(0xFF1A102B);
-    final mutedColor = isDark ? AppColors.muted : const Color(0xFF6E6285);
+    final cardColor = scheme.surface;
+    final borderColor = scheme.outline;
+    final textColor = scheme.onSurface;
+    final mutedColor = isDark ? AppColors.muted : const Color(0xFF6B6280);
 
     return Scaffold(
       appBar: AppBar(

@@ -11,6 +11,7 @@ import '../catalog/detail_screen.dart';
 import '../diary/photo_diary_screen.dart';
 import '../trainer/students_screen.dart';
 import '../vault/notes_vault_screen.dart';
+import 'account_settings_screen.dart';
 import 'app_theme.dart';
 import 'models.dart';
 
@@ -486,9 +487,10 @@ class _ProfileTabState extends State<ProfileTab> {
             ),
             trailing: const Icon(Icons.chevron_right, color: AppColors.muted),
             onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Settings screen can be added later.'),
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const AccountSettingsScreen(),
                 ),
               );
             },
