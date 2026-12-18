@@ -2,6 +2,16 @@
 
 Cross-platform Flutter mobile application built for the **Mobile Development (RMPFlutter 3301)** Final Project at Narxoz University.
 
+## Screenshots
+
+| Login & Roles | Catalog Feed | Product Details |
+| :---: | :---: | :---: |
+| <img src="screenshots/1_login.png" width="230" alt="Login Screen" /> | <img src="screenshots/2_catalog_feed.jpg" width="230" alt="Catalog Feed" /> | <img src="screenshots/3_product_detail.jpg" width="230" alt="Product Details" /> |
+
+| Athlete Training (Supabase) | Notes & Settings Vault |
+| :---: | :---: |
+| <img src="screenshots/4_training_program.jpg" width="230" alt="My Training Program" /> | <img src="screenshots/5_notes_vault.png" width="230" alt="Notes & Settings Vault" /> |
+
 ## Key Features
 
 - **Authentication (`AuthCubit` + `BlocConsumer` + Supabase)**: Role-based login & registration (`Guest`, `Athlete`, `Trainer`) backed by Supabase PostgreSQL (`app_users`) with offline fallback and 1-tap demo credentials (`guest@narxoz.kz`, `athlete@narxoz.kz`, `trainer@narxoz.kz` / `123456`).
@@ -26,8 +36,18 @@ Cross-platform Flutter mobile application built for the **Mobile Development (RM
 ## Project Structure
 
 ```text
+api/
+└── products.json
+screenshots/
+├── 1_login.png
+├── 2_catalog_feed.jpg
+├── 3_product_detail.jpg
+├── 4_training_program.jpg
+└── 5_notes_vault.png
 lib/
 ├── main.dart
+├── athlete/
+│   └── training_program_screen.dart
 ├── auth/
 │   ├── auth_cubit.dart
 │   ├── auth_storage.dart
@@ -43,14 +63,18 @@ lib/
 │   ├── deep_link_handler.dart
 │   └── detail_screen.dart
 ├── core/
+│   ├── account_settings_screen.dart
 │   ├── app_theme.dart
 │   ├── main_shell.dart
 │   ├── models.dart
-│   └── sample_data.dart
+│   ├── sample_data.dart
+│   └── supabase_service.dart
 ├── diary/
 │   ├── photo_diary_screen.dart
 │   ├── web_camera_stub.dart
 │   └── web_camera_web.dart
+├── trainer/
+│   └── students_screen.dart
 ├── vault/
 │   └── notes_vault_screen.dart
 └── labs/

@@ -36,9 +36,9 @@ class _LoginScreenState extends State<LoginScreen> {
   void _login() {
     if (!_formKey.currentState!.validate()) return;
     context.read<AuthCubit>().login(
-          _emailController.text,
-          _passwordController.text,
-        );
+      _emailController.text,
+      _passwordController.text,
+    );
   }
 
   @override
@@ -60,9 +60,7 @@ class _LoginScreenState extends State<LoginScreen> {
             } else if (state is AuthSuccess) {
               Navigator.pushReplacement(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => MainShell(user: state.user),
-                ),
+                MaterialPageRoute(builder: (_) => MainShell(user: state.user)),
               );
             }
           },
@@ -74,11 +72,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [
-                    Color(0xFF140A24),
-                    AppColors.bg,
-                    Color(0xFF1A0B2E),
-                  ],
+                  colors: [Color(0xFF140A24), AppColors.bg, Color(0xFF1A0B2E)],
                 ),
               ),
               child: SafeArea(
@@ -98,7 +92,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                 color: AppColors.purple.withValues(alpha: 0.15),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: AppColors.purple.withValues(alpha: 0.35),
+                                    color: AppColors.purple.withValues(
+                                      alpha: 0.35,
+                                    ),
                                     blurRadius: 28,
                                   ),
                                 ],
@@ -119,11 +115,6 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ),
                             const SizedBox(height: 6),
-                            const Text(
-                              'Quick role demo (password: 123456)',
-                              style: TextStyle(color: AppColors.muted),
-                              textAlign: TextAlign.center,
-                            ),
                             const SizedBox(height: 12),
                             Wrap(
                               spacing: 8,
@@ -131,19 +122,33 @@ class _LoginScreenState extends State<LoginScreen> {
                               alignment: WrapAlignment.center,
                               children: [
                                 ActionChip(
-                                  avatar: const Icon(Icons.shopping_bag, size: 16, color: AppColors.purpleGlow),
+                                  avatar: const Icon(
+                                    Icons.shopping_bag,
+                                    size: 16,
+                                    color: AppColors.purpleGlow,
+                                  ),
                                   label: const Text('Guest'),
                                   onPressed: () => _fillDemo('guest@narxoz.kz'),
                                 ),
                                 ActionChip(
-                                  avatar: const Icon(Icons.emoji_events, size: 16, color: AppColors.purpleGlow),
+                                  avatar: const Icon(
+                                    Icons.emoji_events,
+                                    size: 16,
+                                    color: AppColors.purpleGlow,
+                                  ),
                                   label: const Text('Athlete'),
-                                  onPressed: () => _fillDemo('athlete@narxoz.kz'),
+                                  onPressed: () =>
+                                      _fillDemo('athlete@narxoz.kz'),
                                 ),
                                 ActionChip(
-                                  avatar: const Icon(Icons.sports, size: 16, color: AppColors.purpleGlow),
+                                  avatar: const Icon(
+                                    Icons.sports,
+                                    size: 16,
+                                    color: AppColors.purpleGlow,
+                                  ),
                                   label: const Text('Trainer'),
-                                  onPressed: () => _fillDemo('trainer@narxoz.kz'),
+                                  onPressed: () =>
+                                      _fillDemo('trainer@narxoz.kz'),
                                 ),
                               ],
                             ),
@@ -215,7 +220,10 @@ class _LoginScreenState extends State<LoginScreen> {
                             const SizedBox(height: 16),
                             TextButton(
                               onPressed: () {
-                                Navigator.pushReplacementNamed(context, '/register');
+                                Navigator.pushReplacementNamed(
+                                  context,
+                                  '/register',
+                                );
                               },
                               child: const Text('No account? Register'),
                             ),
