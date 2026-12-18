@@ -57,8 +57,6 @@ class SportNutritionApp extends StatelessWidget {
             theme: AppTheme.light,
             darkTheme: AppTheme.dark,
             themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
-            themeAnimationDuration: const Duration(milliseconds: 220),
-            themeAnimationCurve: Curves.easeOutCubic,
             home: const AuthGate(),
             routes: {
               '/login': (_) => const LoginScreen(),

@@ -67,6 +67,7 @@ class _NotesVaultScreenState extends State<NotesVaultScreen> {
 
   Future<void> _toggleTheme(bool value) async {
     SportNutritionApp.themeNotifier.value = value;
+    setState(() {});
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_themeKey, value);
   }
