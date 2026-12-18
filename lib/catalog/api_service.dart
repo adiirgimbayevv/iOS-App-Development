@@ -10,8 +10,11 @@ class ApiService {
 
   Future<List<Product>> fetchProducts() async {
     try {
+      final uri = Uri.parse(
+        '$_baseUrl?t=${DateTime.now().millisecondsSinceEpoch}',
+      );
       final response = await http
-          .get(Uri.parse(_baseUrl))
+          .get(uri)
           .timeout(const Duration(seconds: 10));
 
       if (response.statusCode == 200) {

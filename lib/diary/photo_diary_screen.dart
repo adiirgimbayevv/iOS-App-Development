@@ -14,14 +14,17 @@ import 'web_camera_stub.dart'
     if (dart.library.js_interop) 'web_camera_web.dart';
 
 class PhotoDiaryScreen extends StatefulWidget {
-  const PhotoDiaryScreen({super.key});
+  final String userEmail;
+
+  const PhotoDiaryScreen({super.key, this.userEmail = 'guest'});
 
   @override
   State<PhotoDiaryScreen> createState() => _PhotoDiaryScreenState();
 }
 
 class _PhotoDiaryScreenState extends State<PhotoDiaryScreen> {
-  static const String _diaryKey = 'narxoz_photo_diary_json';
+  String get _diaryKey =>
+      'narxoz_photo_diary_json_${widget.userEmail.trim().toLowerCase()}';
 
   final ImagePicker _picker = ImagePicker();
   final TextEditingController _captionController = TextEditingController();

@@ -1,10 +1,12 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../athlete/training_program_screen.dart';
 import '../auth/auth_storage.dart';
+import '../cart/cart_bloc.dart';
 import '../cart/cart_view_screen.dart';
 import '../catalog/catalog_feed_screen.dart';
 import '../catalog/detail_screen.dart';
@@ -28,7 +30,8 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
-  static const String _favoritesKey = 'cached_favorites_json';
+  String get _favoritesKey =>
+      'cached_favorites_json_${widget.user.email.trim().toLowerCase()}';
 
   int _currentIndex = 0;
   final Map<String, Product> _favoriteProducts = {};
@@ -41,6 +44,7 @@ class _MainShellState extends State<MainShell> {
   void initState() {
     super.initState();
     _loadFavorites();
+    context.read<CartBloc>().add(LoadCartEvent(userEmail: widget.user.email));
   }
 
   Future<void> _loadFavorites() async {
@@ -123,7 +127,7 @@ class _MainShellState extends State<MainShell> {
       ),
       if (isAthlete) TrainingProgramScreen(user: widget.user),
       if (isTrainer) StudentsScreen(user: widget.user),
-      const NotesVaultScreen(),
+      NotesVaultScreen(userEmail: widget.user.email),
       ProfileTab(user: widget.user),
     ];
 
@@ -470,7 +474,9 @@ class _ProfileTabState extends State<ProfileTab> {
             onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const PhotoDiaryScreen()),
+                MaterialPageRoute(
+                  builder: (_) => PhotoDiaryScreen(userEmail: user.email),
+                ),
               );
             },
           ),

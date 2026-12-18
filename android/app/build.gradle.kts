@@ -5,10 +5,8 @@ plugins {
 }
 
 android {
-    namespace = "com.example.my_app_lab5"
+    namespace = "com.example.my_app"
     compileSdk = flutter.compileSdkVersion
-
-    // ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -16,8 +14,7 @@ android {
     }
 
     defaultConfig {
-        // Уникальный applicationId для второй лабораторной работы (lab5)
-        applicationId = "com.example.my_app_lab5"
+        applicationId = "com.example.my_app"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

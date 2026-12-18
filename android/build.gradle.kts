@@ -17,6 +17,21 @@ subprojects {
 }
 subprojects {
     project.evaluationDependsOn(":app")
+    if (project.name != "app") {
+        afterEvaluate {
+            if (project.plugins.hasPlugin("com.android.library")) {
+                val appSdk = rootProject.project(":app")
+                    .extensions
+                    .findByType(com.android.build.api.dsl.ApplicationExtension::class.java)
+                    ?.compileSdk
+                if (appSdk != null) {
+                    project.extensions
+                        .findByType(com.android.build.api.dsl.LibraryExtension::class.java)
+                        ?.compileSdk = appSdk
+                }
+            }
+        }
+    }
 }
 
 tasks.register<Delete>("clean") {

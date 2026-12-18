@@ -8,7 +8,9 @@ import '../core/models.dart';
 import '../main.dart';
 
 class NotesVaultScreen extends StatefulWidget {
-  const NotesVaultScreen({super.key});
+  final String userEmail;
+
+  const NotesVaultScreen({super.key, this.userEmail = 'guest'});
 
   @override
   State<NotesVaultScreen> createState() => _NotesVaultScreenState();
@@ -16,8 +18,11 @@ class NotesVaultScreen extends StatefulWidget {
 
 class _NotesVaultScreenState extends State<NotesVaultScreen> {
   static const String _themeKey = 'app_theme_dark_mode';
-  static const String _usernameKey = 'user_display_name';
-  static const String _notesKey = 'offline_notes_json';
+
+  String get _usernameKey =>
+      'user_display_name_${widget.userEmail.trim().toLowerCase()}';
+  String get _notesKey =>
+      'offline_notes_json_${widget.userEmail.trim().toLowerCase()}';
 
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _noteController = TextEditingController();

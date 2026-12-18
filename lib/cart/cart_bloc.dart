@@ -15,7 +15,12 @@ abstract class CartEvent extends Equatable {
 }
 
 class LoadCartEvent extends CartEvent {
-  const LoadCartEvent();
+  final String userEmail;
+
+  const LoadCartEvent({this.userEmail = 'guest'});
+
+  @override
+  List<Object?> get props => [userEmail];
 }
 
 class AddProductEvent extends CartEvent {
@@ -61,7 +66,10 @@ class CartState extends Equatable {
 }
 
 class CartBloc extends Bloc<CartEvent, CartState> {
-  static const String _cartStorageKey = 'cached_cart_items_json';
+  String _currentUserEmail = 'guest';
+
+  String get _cartStorageKey =>
+      'cached_cart_items_json_${_currentUserEmail.trim().toLowerCase()}';
 
   CartBloc() : super(const CartState()) {
     on<LoadCartEvent>(_onLoadCart);
@@ -72,10 +80,14 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   }
 
   Future<void> _onLoadCart(LoadCartEvent event, Emitter<CartState> emit) async {
+    _currentUserEmail = event.userEmail;
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(_cartStorageKey);
-      if (raw == null || raw.isEmpty) return;
+      if (raw == null || raw.isEmpty) {
+        emit(const CartState());
+        return;
+      }
 
       final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
       final Map<String, CartItem> loaded = {};
@@ -88,7 +100,9 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         loaded[product.id] = CartItem(product: product, quantity: quantity);
       }
       emit(_buildState(loaded));
-    } catch (_) {}
+    } catch (_) {
+      emit(const CartState());
+    }
   }
 
   Future<void> _persistCart(Map<String, CartItem> items) async {
